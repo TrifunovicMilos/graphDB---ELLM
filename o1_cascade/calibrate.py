@@ -238,7 +238,7 @@ def main():
     lines += ["", "## Run the operating points (official run files)", "", "```bash"]
     for p in chosen:
         name = "o1-%02d" % round(100 * p["target"])
-        lines.append("python run.py %s --set %s --plan %s --model %s --proxy-model %s --theta-low %.6f --theta-high %.6f "
+        lines.append("python run.py %s --set %s --llm gateway --plan %s --model %s --proxy-model %s --theta-low %.6f --theta-high %.6f "
                      "--target %.2f --reference-run %s --run-id %s-%s-%s-%s --write-run --yes" % (
                          a.query, a.set_name, name, ref["run"]["model_oracle"], a.proxy_model, p["theta_low"], p["theta_high"],
                          p["target"], a.reference, config.GROUP_ID, a.set_name, a.query.lower(), name))
