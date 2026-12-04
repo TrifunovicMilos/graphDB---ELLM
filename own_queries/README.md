@@ -1,0 +1,54 @@
+# Our own queries (mandatory at M2, 10 December)
+
+Six queries written by the group, one per type: Q1, Q2, Q3, Q4, Q6 and Q8. Q7, the same join on the large join set, is optional (bonus). There is no own query of type Q5. With M2 each query comes with:
+
+1. the question in natural language and its operator;
+2. the answer-key query on the **hidden** statements, with the hierarchical expansion `(wdt:P279|wdt:P361)*` where it applies;
+3. its positive rate on the **evaluation** set;
+4. a leakage check on the text of 20 positives.
+
+Design them on dev; report the positive rate and the leakage check on eval. A query whose answer is in the text, or whose key cannot be computed from the slice, goes back to the group (project slides; worked example: "Which films deal with the Cold War?").
+
+| Type | What the query keeps |
+|---|---|
+| Q1 | a filter on a **frequent** value of a hidden property (the common Q1 is 20% of the main set) |
+| Q2 | a filter on a **rare** value (common Q2: about 3%; the course example at 2.6% counts as rare) |
+| Q3 | a structural restriction (visible statements), then a filter |
+| Q4 | a classification over **5 to 8** labels |
+| Q6 | a join on the small join set, a relation decided by the statements of both sides |
+| Q8 | a filter followed by a group-by |
+
+Hidden properties of the games domain: P136 genre, P179 part of the series, P155 follows, P156 followed by, P8345 media franchise (on games); P527 has part(s) (on series). `data/games/<set>/property_catalog.csv` lists the frequent values of every property, the hidden ones included, and `hierarchy.csv` the subclass / part-of closure.
+
+## How to write one
+
+1. Copy the folder of the same type from `selftest/` (each one rebuilds the key of the common query of that type) to `own_queries/<type>/`, for example `own_queries/Q2/`.
+2. Edit `query.json`:
+   - the question;
+   - the criterion ℓ;
+   - for Q4, the label set;
+   - the leak terms, the words that would state the answer;
+   - notes, for example a decision on a borderline case of the expansion.
+3. Edit `key.rq`. It runs on `graph.nt` + `hidden.nt`. Its columns, in order:
+   - Q1–Q3: the entity;
+   - Q4: the entity and one true label as an item, one row per label;
+   - Q6: left and right;
+   - Q8: the entity and its group.
+4. Build and check:
+   ```bash
+   export SEMOPS_CHECKER_PATH=/absolute/path/to/semops_check.py   # validates every key.json with the course checker
+   python own_queries/build_keys.py            # or --only Q2
+   ```
+   It writes:
+   - `keys/games/<set>/<group>-<type>/key.json` for dev and eval, the layout the checker reads;
+   - `own_queries/summary.md`, with the key sizes, the positive rate on eval and a keyword baseline on τ (how far the leak terms alone find the answer);
+   - `own_queries/<type>/leakage_eval.md`, with the τ of 20 random eval positives to read by hand.
+5. Commit `own_queries/<type>/`, `keys/` and `summary.md`.
+
+`python own_queries/build_keys.py --selftest` rebuilds the six common keys from `selftest/` and compares them with `gt/`. All PASS on dev and eval, and the checker accepts every key file.
+
+## Notes
+
+- The group id in the key path comes from `semops/config.py` (`g00` for now): rebuild the keys once the real id is set.
+- Running the own queries (needed for the final submission and for the pool) is not in `run.py` yet. Such a run has `query_set` `own` and `query_id` `<group>-<type>`. A Q4-type run must answer with the label **items** (Q-ids), as in the key: the checker maps English names to items only for the common Q4.
+- What the summary shows on the common Q2, as an example: on eval, the leak term "visual novel" alone finds 78% of the visual novels at precision 0.88. A query like that mostly measures string matching, so choose values the text does not usually name, and say so in the report.

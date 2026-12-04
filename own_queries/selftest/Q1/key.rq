@@ -1,0 +1,10 @@
+PREFIX wd:  <http://www.wikidata.org/entity/>
+PREFIX wdt: <http://www.wikidata.org/prop/direct/>
+PREFIX xsd: <http://www.w3.org/2001/XMLSchema#>
+PREFIX ex:  <http://example.org/semop/>
+# The main-set games whose hidden genre (P136) reaches platformer (Q828322) through subclass of /
+# part of: the expanded key. Runs on graph.nt + hidden.nt. One column: the entity.
+SELECT DISTINCT ?e WHERE {
+  ?e ex:inSet ex:set-main ;
+     wdt:P136/(wdt:P279|wdt:P361)* wd:Q828322 .
+}

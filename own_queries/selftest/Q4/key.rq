@@ -1,0 +1,10 @@
+PREFIX wd:  <http://www.wikidata.org/entity/>
+PREFIX wdt: <http://www.wikidata.org/prop/direct/>
+PREFIX xsd: <http://www.w3.org/2001/XMLSchema#>
+PREFIX ex:  <http://example.org/semop/>
+# Two columns: the entity and one of its true labels (an item of the label set). One row per label.
+SELECT ?e ?g WHERE {
+  VALUES ?g { wd:Q270948 wd:Q23916 wd:Q744038 wd:Q343568 wd:Q54767 wd:Q860750 wd:Q185029 wd:Q1044478 }
+  ?e ex:inSet ex:set-main ;
+     wdt:P136 ?g .
+}

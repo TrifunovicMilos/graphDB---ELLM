@@ -1,0 +1,11 @@
+PREFIX wd:  <http://www.wikidata.org/entity/>
+PREFIX wdt: <http://www.wikidata.org/prop/direct/>
+PREFIX xsd: <http://www.w3.org/2001/XMLSchema#>
+PREFIX ex:  <http://example.org/semop/>
+# The Q1 key restricted to the games with a developer (P178) based in Japan (P17 = Q17).
+SELECT DISTINCT ?e WHERE {
+  ?e ex:inSet ex:set-main ;
+     wdt:P178 ?dev ;
+     wdt:P136/(wdt:P279|wdt:P361)* wd:Q828322 .
+  ?dev wdt:P17 wd:Q17 .
+}

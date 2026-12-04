@@ -1,0 +1,7 @@
+{
+  "type": "Q2",
+  "question": "Which games are visual novels? (self-test: the common Q2, a rare value of the hidden genre)",
+  "language_expression": "the game is a visual novel",
+  "leak_terms": ["visual novel"],
+  "notes": "The common Q2 excludes the platformers from the stratum; the key itself is the plain expansion."
+}

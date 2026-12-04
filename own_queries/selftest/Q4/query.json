@@ -1,0 +1,10 @@
+{
+  "type": "Q4",
+  "question": "Which genre describes the game best? (self-test: the common Q4)",
+  "language_expression": "the genre that describes the game best",
+  "labels": {"Q270948": "action game", "Q23916": "adventure video game", "Q744038": "role-playing video game",
+             "Q343568": "action-adventure game", "Q54767": "puzzle video game", "Q860750": "racing video game",
+             "Q185029": "first-person shooter", "Q1044478": "shoot 'em up"},
+  "leak_terms": [],
+  "notes": "Direct genres of the game that belong to the label set; a game with several is multi-label."
+}

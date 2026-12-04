@@ -1,0 +1,7 @@
+{
+  "type": "Q8",
+  "question": "How many platformers per decade of first release? (self-test: the common Q8)",
+  "language_expression": "the game is a platformer",
+  "leak_terms": ["platformer", "platform game", "platforming", "platform video game"],
+  "notes": "Group: decade of ex:firstYear. The key lists every positive entity with its group."
+}

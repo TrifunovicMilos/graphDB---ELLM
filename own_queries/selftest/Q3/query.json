@@ -1,0 +1,7 @@
+{
+  "type": "Q3",
+  "question": "Which games developed by a company based in Japan are platformers? (self-test: the common Q3)",
+  "language_expression": "the game is a platformer",
+  "leak_terms": ["platformer", "platform game", "platforming", "platform video game"],
+  "notes": "Structural restriction (visible statements: developer P178, its country P17), then the Q1 key."
+}

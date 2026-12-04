@@ -1,0 +1,7 @@
+{
+  "type": "Q6",
+  "question": "Which game is part of which series? (self-test: the common Q6, small join)",
+  "language_expression": "the game is part of the series",
+  "leak_terms": [],
+  "notes": "Part of the series (P179) between the two sides of the small join."
+}

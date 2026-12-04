@@ -1,0 +1,9 @@
+PREFIX wd:  <http://www.wikidata.org/entity/>
+PREFIX wdt: <http://www.wikidata.org/prop/direct/>
+PREFIX xsd: <http://www.w3.org/2001/XMLSchema#>
+PREFIX ex:  <http://example.org/semop/>
+# The main-set games whose hidden genre reaches visual novel (Q689445).
+SELECT DISTINCT ?e WHERE {
+  ?e ex:inSet ex:set-main ;
+     wdt:P136/(wdt:P279|wdt:P361)* wd:Q689445 .
+}

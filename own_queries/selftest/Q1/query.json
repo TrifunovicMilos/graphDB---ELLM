@@ -1,0 +1,7 @@
+{
+  "type": "Q1",
+  "question": "Which games are platformers? (self-test: the common Q1, a frequent value of the hidden genre)",
+  "language_expression": "the game is a platformer",
+  "leak_terms": ["platformer", "platform game", "platforming", "platform video game"],
+  "notes": "Expanded key: genre reaching platformer (Q828322) through subclass of / part of."
+}
