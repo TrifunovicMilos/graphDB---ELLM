@@ -4,5 +4,6 @@ cache_llm.json
 __pycache__/
 *.pyc
 .DS_Store
-results.csv
+# results.csv is NOT ignored: the checker's results.csv is a deliverable (course checklist),
+# and tau_experiments/results.csv is the evidence behind tau_experiments/README.md.
 .venv/

@@ -1,0 +1,7 @@
+# Pinned versions (course submission checklist: "pinned versions of engine, plugin, models, libraries").
+# pyoxigraph 0.5.11 is the version the course ran with the data packages and the answer keys
+# (project slides, "The versions we ran"). Install with: python -m pip install -r requirements.txt
+pyoxigraph==0.5.11
+
+# Optional, only for reports and plots: tiktoken (tau_experiments/tau_report.py) and
+# matplotlib (o1_cascade/calibrate.py). Pin them here too before they produce a reported number.

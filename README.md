@@ -80,7 +80,7 @@ What the model sees was chosen with two experiments on the development set (3B m
 
 ## Setup
 
-1. `pip install pyoxigraph`
+1. `python -m pip install -r requirements.txt` (pins pyoxigraph 0.5.11, the version the course ran; the committed `g00` Q1 dev reference was recorded with 0.5.13 and is re-run under the real group id anyway)
 2. Data: copy the course package to `data/games/` (never commit it; `hidden.nt` least of all).
 3. **Gateway** (separate folder, e.g. `~/llm-gateway`): follow its README and manual. On a Mac with an Intel processor `bash setup.sh` fails on `onnxruntime`; install without the embedding libraries:
    ```bash

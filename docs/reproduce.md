@@ -4,12 +4,12 @@ Run the project commands from the repository root. The official course `games` p
 
 ## 1. Verify the checked-in evidence offline
 
-Prerequisites are Python, PyOxigraph, the course data and the checker. The committed reference records Oxigraph 0.5.13.
+Prerequisites are Python, PyOxigraph, the course data and the checker. `requirements.txt` pins pyoxigraph 0.5.11, the version the course ran with the data and the answer keys. The committed `g00` Q1 reference was recorded with 0.5.13; it is re-run under the real group ID anyway (from the gateway cache), and then with the pinned version.
 
 ```bash
 python3 -m venv .venv
 source .venv/bin/activate
-python -m pip install 'pyoxigraph==0.5.13'
+python -m pip install -r requirements.txt
 
 export SEMOPS_CHECKER_PATH=/absolute/path/to/semops_check.py
 export GAMES_DATA="$PWD/data/games"
@@ -29,7 +29,7 @@ python o1_cascade/calibrate.py --reference g00-dev-q1-ref \
   --curve-rows 60
 ```
 
-With matching score and reference files, this step needs neither the gateway nor credentials. `--rescore` uses the proxy through the gateway. The current generator’s printed operating-point commands need the additional flag `--llm gateway`. Use the example in section 3 when executing a run.
+With matching score and reference files, this step needs neither the gateway nor credentials. `--rescore` uses the proxy through the gateway. The operating-point commands it prints include `--llm gateway` and can be run as they are; section 3 shows the same command.
 
 ## 2. Configure the gateway for live runs
 
@@ -43,7 +43,7 @@ upstream_model = "gemini-3.5-flash-lite"
 json_schema_mode = "native"
 ```
 
-Set `[google].project_id` in `gateway.toml`, enable Vertex AI on that project and authenticate with Application Default Credentials. The generic gateway health check confirms the local server is up. A one-game probe verifies the specific model route and permission to call it. Use the approved project and confirm billing before the probe. Keep credentials, local configuration and SQLite caches out of Git. See the [gateway configuration reference](https://github.com/GDB-2026-2027/llm-gateway/blob/main/docs/CONFIGURATION.md).
+Set `[google].project_id` in `gateway.toml`, enable Vertex AI on that project and authenticate with Application Default Credentials. The generic gateway health check confirms the local server is up. A one-game probe verifies the specific model route and permission to call it. Use the approved project and confirm billing before the probe. Keep credentials and local configuration out of Git. The response cache is different: the course checklist asks to ship it with the final submission, so that a clean clone reproduces every number without an API key; how to export it from the gateway is an open point (README). See the [gateway configuration reference](https://github.com/GDB-2026-2027/llm-gateway/blob/main/docs/CONFIGURATION.md).
 
 ```bash
 export SEMOPS_GATEWAY_LOG=/absolute/path/to/gateway/data/calls.jsonl
@@ -75,11 +75,22 @@ python "$SEMOPS_CHECKER_PATH" . --data "games=$GAMES_DATA" --results results.csv
 
 Use the same split’s reference run ID for each comparison. For eval, first record the eval reference and apply the thresholds chosen on dev. Keep the thresholds specific to the query and prompt version that produced them. The checked-in frontier shows Q1 development calibration only. See the [cascade experiments](../o1_cascade/README.md) for the other candidate thresholds.
 
-Q8 takes `--source-run` for the matching Q1 run on the same split. On the current cascade branch, Q3 needs `--query-file query/q3_struttura_prima.rq` for its reference attempt until the separate Q3 fix is integrated. Verify the run metadata and the checker’s reported input count before using that result. For Q6, use `--n` and `--m` for debugging only, and account for 5,000 pairs in the full nested-loop plan.
+Q3 has two official runs per split, both with plan `ref`, as in the course example `g00`: the structure-first reference, run live, and the semantic-first order replayed from the same split's full Q1 run, with no model call. The checker compares their answers. Ship one of them (`--ship`), or the leaderboard cannot choose.
+
+```bash
+python run.py Q3 --set dev --llm gateway --model gemini-3.5-flash-lite \
+  --run-id "${SEMOPS_GROUP_ID}-dev-q3-structural-first" --write-run --ship
+python run.py Q3 --set dev --source-run "$REF_RUN" \
+  --run-id "${SEMOPS_GROUP_ID}-dev-q3-semantic-first" --write-run
+python run.py Q8 --set dev --source-run "$REF_RUN" \
+  --run-id "${SEMOPS_GROUP_ID}-dev-q8-from-q1" --write-run
+```
+
+Replays copy the models and the prompt version of the Q1 run they reuse, and refuse a sampled Q1 run. For Q6, use `--n` and `--m` for debugging only, and account for 5,000 pairs in the full nested-loop plan.
 
 ## 4. Evidence to record for submission
 
 - Capture the prompt version, model names, threshold values, cache namespace, installed versions, price-list ID and run IDs.
-- Keep each run JSON, the checker’s results table and the source log records needed for reproduction. Report oracle routing share, new upstream calls, tokens, wall time, cost, agreement with the reference and F1 against the official key.
+- Keep each run JSON, the checker’s results table (`results.csv`, committed) and the source log records needed for reproduction. Report oracle routing share, new upstream calls, tokens, wall time, cost, agreement with the reference and F1 against the official key.
 - Resolve the real group ID before packaging. The committed `g00` reference is development evidence. Re-export under the assigned ID with verified cache coverage before treating it as a submission run.
 - Verify clean-clone reproduction on another machine. Final reference runs beyond Q1 dev, eval runs, the chosen operating points, the own-query keys and the assigned pool results are still to be collected.
