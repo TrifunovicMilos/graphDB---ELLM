@@ -1,0 +1,14 @@
+PREFIX ex:   <http://example.org/semop/>
+PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
+PREFIX wd:   <http://www.wikidata.org/entity/>
+PREFIX wdt:  <http://www.wikidata.org/prop/direct/>
+# Q3, the reference shape of the course slides: the structural restriction in a DISTINCT subquery with
+# LIMIT (one row per game, also when a game has two Japanese developers), then the FILTER.
+SELECT ?e ?label WHERE {
+  { SELECT DISTINCT ?e ?label ?tau WHERE {
+      VALUES ?c { wd:Q17 }
+      ?e a ex:VideoGame ; ex:inSet ex:set-main ; rdfs:label ?label ; ex:tau ?tau ; wdt:P178 ?dev .
+      ?dev wdt:P17 ?c .
+    } LIMIT 100000 }
+  FILTER( ex:sem_filter(?tau, "the game is a platformer") )
+}

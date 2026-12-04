@@ -1,0 +1,9 @@
+PREFIX ex:   <http://example.org/semop/>
+PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
+# Q1, shape "flat": the semantic predicate in the same group as the structural pattern.
+# The engine may evaluate the FILTER as soon as ?tau is bound, for example on the scan of ex:tau
+# before the pattern restricts ?e to the main set: then it also runs on entities outside the input.
+SELECT ?e ?label WHERE {
+  ?e a ex:VideoGame ; ex:inSet ex:set-main ; rdfs:label ?label ; ex:tau ?tau .
+  FILTER( ex:sem_filter(?tau, "the game is a platformer") )
+}

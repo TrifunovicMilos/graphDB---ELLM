@@ -1,0 +1,12 @@
+PREFIX ex:   <http://example.org/semop/>
+PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
+PREFIX wdt:  <http://www.wikidata.org/prop/direct/>
+# Q1, shape "one evaluation per row": the main-set games joined with their publication dates (P577:
+# every main-set game has one, 1,450 rows for the 1,000 dev games), the predicate in a BIND before
+# DISTINCT removes the duplicates. Same answer set; the repeated calls are identical requests, so the
+# gateway cache answers them: they cost time, and without a cache they would cost money.
+SELECT DISTINCT ?e ?label WHERE {
+  ?e a ex:VideoGame ; ex:inSet ex:set-main ; rdfs:label ?label ; ex:tau ?tau ; wdt:P577 ?date .
+  BIND( ex:sem_filter(?tau, "the game is a platformer") AS ?ok )
+  FILTER( ?ok )
+}

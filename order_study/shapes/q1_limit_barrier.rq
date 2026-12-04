@@ -1,0 +1,11 @@
+PREFIX ex:   <http://example.org/semop/>
+PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
+# Q1, the reference shape of the course slides: a DISTINCT subquery with LIMIT, then the FILTER.
+# The LIMIT is a barrier, not a limit (100,000 is above any input set): the optimizer cannot move
+# the FILTER inside the subquery, so the function runs once per distinct (game, tau).
+SELECT ?e ?label WHERE {
+  { SELECT DISTINCT ?e ?label ?tau WHERE {
+      ?e a ex:VideoGame ; ex:inSet ex:set-main ; rdfs:label ?label ; ex:tau ?tau .
+    } LIMIT 100000 }
+  FILTER( ex:sem_filter(?tau, "the game is a platformer") )
+}

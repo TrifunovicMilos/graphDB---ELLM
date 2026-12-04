@@ -1,0 +1,10 @@
+PREFIX ex:   <http://example.org/semop/>
+PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
+# Q1, shape "predicate written first": the ex:tau pattern and the FILTER come before the restriction
+# to the main set. In SPARQL the position of a FILTER inside a group does not change the answer;
+# where the engine evaluates it is the engine's choice, and the call count shows it.
+SELECT ?e ?label WHERE {
+  ?e ex:tau ?tau .
+  FILTER( ex:sem_filter(?tau, "the game is a platformer") )
+  ?e a ex:VideoGame ; ex:inSet ex:set-main ; rdfs:label ?label .
+}
