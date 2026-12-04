@@ -5,6 +5,8 @@ Examples (from the project folder):
   python run.py Q1 --llm gateway --n 20                    real model through the gateway
   python run.py Q6 --llm gateway --n 6 --m 10              small join test
   python run.py Q1 --llm gateway --plan ref --write-run    full reference run + official run file
+  python run.py Q3 --llm gateway --write-run               Q3 reference: structure-first, one call per game
+  python run.py Q3 --source-run <run_id of the Q1 run> --write-run   Q3 semantic-first: replay, no calls
   python run.py Q8 --source-run <run_id of the Q1 run> --write-run
 
 Query ids: Q1 Q2 Q3 Q4 Q5 Q6 Q8. The type of operator follows from the id.
@@ -47,8 +49,11 @@ p.add_argument("--theta-high", type=float, help="O1: proxy score >= this -> yes;
 p.add_argument("--target", type=float, help="O1: the target f1_ref these thresholds were calibrated for (recorded only)")
 p.add_argument("--run-id", help="run id (default: <group>-<set>-<query>-<plan>-<timestamp>)")
 p.add_argument("--reference-run", help="run id of the ref run this run is compared with")
-p.add_argument("--source-run", help="Q8: run id of the Q1 run whose decisions are reused")
+p.add_argument("--source-run", help="Q3 (semantic-first order) and Q8: run id of a full Q1 run whose decisions "
+                                    "are replayed, with no model call")
 p.add_argument("--write-run", action="store_true", help="write the official run file under runs/")
+p.add_argument("--ship", action="store_true", help="mark the run file as the one that represents the group for "
+                                                   "this query and set (run.shipped; at most one per query and set)")
 p.add_argument("--gt", help="solution file (default: data/games/<set>/gt/<query>.csv, found automatically)")
 p.add_argument("--prices", default="prices.json", help="our price list (JSON), used for run files")
 p.add_argument("--yes", action="store_true", help="do not ask for confirmation on big runs")
@@ -66,10 +71,26 @@ frozen = a.tau == config.DEFAULT_TAU and a.instr == prompts.INSTR_DEFAULT.get(op
 a.cascade = a.plan.startswith("o1")
 if a.cascade and (kind != "filter" or a.llm != "gateway" or a.theta_low is None or a.theta_high is None):
     raise SystemExit("--plan o1... needs a filter query (Q1-Q3), --llm gateway, --theta-low and --theta-high")
+# replays: Q3 in the semantic-first order and Q8 reuse the decisions of a full Q1 run file (no model calls)
+a.replay = bool(a.source_run)
+if a.replay and a.query_id not in ("Q3", "Q8"):
+    raise SystemExit("--source-run is for Q3 (semantic-first order) and Q8: they replay the decisions of a Q1 run")
+if a.replay and (a.n or a.inputs or a.cascade):
+    raise SystemExit("--source-run replays a whole Q1 run: it cannot be combined with --n, --inputs or --plan o1...")
+if kind == "count" and not a.replay:
+    raise SystemExit("Q8 needs --source-run <run id of the Q1 run>")
+if (a.write_run and a.query_id == "Q3" and a.plan == "ref" and not a.replay
+        and os.path.normpath(a.query_file) != os.path.normpath(config.QUERY_FILES["Q3"])):
+    raise SystemExit("plan ref is the reference plan: for Q3 that is %s (one call per distinct game) or the "
+                     "semantic-first replay (--source-run). The other shapes belong to the evaluation-order "
+                     "study (order_study/): give them another --plan id." % config.QUERY_FILES["Q3"])
 stamp = time.strftime("%m%d%H%M%S")
-a.run_id = a.run_id or f"{config.GROUP_ID}-{a.set_name}-{a.query_id.lower()}-{a.plan}-tau{a.tau}{'-' + a.instr if a.instr else ''}-{stamp}"
+if a.replay:
+    a.run_id = a.run_id or f"{config.GROUP_ID}-{a.set_name}-{a.query_id.lower()}-{a.plan}-replay-{stamp}"
+else:
+    a.run_id = a.run_id or f"{config.GROUP_ID}-{a.set_name}-{a.query_id.lower()}-{a.plan}-tau{a.tau}{'-' + a.instr if a.instr else ''}-{stamp}"
 
-if a.write_run and a.llm != "gateway" and kind != "count":
+if a.write_run and a.llm != "gateway" and not a.replay:
     raise SystemExit("--write-run needs --llm gateway (the calls come from the gateway log)")
 if a.inputs:
     # restrict the query to the listed games: a temporary copy of the .rq with VALUES ?e { ... }
@@ -92,7 +113,7 @@ if a.inputs:
         a.query_file = tmp.name
 if a.write_run and a.m:
     raise SystemExit("--write-run cannot be used with --m (a restricted right side is not a valid sample)")
-if a.llm == "gateway" and kind != "count" and kind != "join" and (a.n == 0 or a.n > 100) and not a.yes:
+if a.llm == "gateway" and not a.replay and kind != "join" and (a.n == 0 or a.n > 100) and not a.yes:
     if input("Many model calls. Continue? (y/n) ") != "y":
         raise SystemExit("cancelled")
 
@@ -116,7 +137,9 @@ else:
     print("run id:", a.run_id, "| model:", a.model, "| instructions:", a.instr)
 
 try:
-    if kind == "filter":
+    if kind == "filter" and a.replay:
+        out = pipelines.run_q3_replay(a, store)
+    elif kind == "filter":
         out = pipelines.run_filter(a, store, backend, stats)
     elif kind == "classify":
         out = pipelines.run_classify(a, store, backend, stats)
@@ -125,8 +148,6 @@ try:
     elif kind == "join":
         out = pipelines.run_join(a, store, backend, stats)
     else:
-        if not a.source_run:
-            raise SystemExit("Q8 needs --source-run <run id of the Q1 run>")
         out = pipelines.run_count(a, store)
 except (GatewayError, ModelCallError) as e:
     raise SystemExit("ERROR: %s" % e)
@@ -140,14 +161,29 @@ if gateway:
           f"| time waiting for the model: {gateway.seconds:.0f}s")
 
 if a.write_run:
+    model_oracle, model_proxy = a.model, (a.proxy_model if a.cascade else None)
+    if a.replay:
+        # the decisions, and so the prompts and the models, are those of the replayed Q1 run
+        src = out.source
+        params = {k: v for k, v in src["plan_params"].items() if k in ("prompt_version", "tau", "instructions")}
+        params["replays"] = "decisions of %s (plan %s)" % (a.source_run, src["plan_id"])
+        model_oracle, model_proxy = src["model_oracle"], src["model_proxy"]
+        if a.query_id == "Q3":
+            params.update(order="semantic-first, replayed", restriction_query=a.query_file)
+        else:
+            params["group"] = "decade of ex:firstYear"
+    else:
+        params = {"prompt_version": prompts.PROMPT_VERSION if frozen else "experimental",
+                  "tau": a.tau, "instructions": a.instr, "query_file": a.query_file}
+        if a.query_id == "Q3":
+            params["order"] = config.Q3_ORDER.get(os.path.basename(a.query_file), "other shape")
+        if a.cascade:
+            params.update(proxy_score=cascade.SCORE_METHOD, theta_low=a.theta_low, theta_high=a.theta_high,
+                          target_f1_ref=a.target)
     path = runfiles.write_run(
         a.repo_root, query_id=a.query_id, data_set=a.set_name, run_id=a.run_id, plan_id=a.plan,
-        model=a.model, answer=out.answer, n_input=out.n_input, sample=out.sample,
+        model=model_oracle, answer=out.answer, n_input=out.n_input, sample=out.sample,
         started=out.started, finished=out.finished, wallclock=out.finished - out.started,
         prices_path=a.prices, reference_run_id=a.reference_run, source_run_id=a.source_run, labels=out.labels,
-        model_proxy=a.proxy_model if a.cascade else None,
-        plan_params=dict({"prompt_version": prompts.PROMPT_VERSION if frozen else "experimental",
-                          "tau": a.tau, "instructions": a.instr},
-                         **({"proxy_score": cascade.SCORE_METHOD, "theta_low": a.theta_low, "theta_high": a.theta_high,
-                             "target_f1_ref": a.target} if a.cascade else {})))
+        model_proxy=model_proxy, plan_params=params, shipped=a.ship)
     print("run file written:", path)

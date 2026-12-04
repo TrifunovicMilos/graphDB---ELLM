@@ -6,6 +6,7 @@ Common flow (filter, classify, extract, join):
   3. run the real query with the chosen backend (fake or gateway)
   4. evaluate against gt/<query>.csv if it exists
   5. return the answer in SPARQL JSON form + numbers needed for the run file
+Replays (Q3 semantic-first, Q8) make no model call: they reuse the decisions of a full Q1 run file.
 Called by run.py, which then (optionally) writes the run file.
 """
 import json
@@ -17,10 +18,11 @@ from . import config, engine, fake, metrics, operators, runfiles
 
 class Outcome:
     """Result of one query run, with what run.py needs to write a run file."""
-    def __init__(self, answer, n_input, sample, started, finished, labels=None, accepted=None):
+    def __init__(self, answer, n_input, sample, started, finished, labels=None, accepted=None, source=None):
         self.answer, self.n_input, self.sample = answer, n_input, sample
         self.started, self.finished, self.labels = started, finished, labels
         self.accepted = accepted          # set of accepted game codes (filters), for Q8
+        self.source = source              # replays: the "run" object of the reused Q1 run file
 
 
 def _gt(opts, name):
@@ -127,15 +129,55 @@ def run_join(opts, store, backend, stats):
                    runfiles.sample_of(left), t0, t1)
 
 
+def read_source_run(opts):
+    """The Q1 run file named by --source-run, and the set of games it accepted.
+
+    It must be a run of Q1 on the same set and over the whole main set (no sample): a replay of a
+    partial run would silently miss decisions.
+    """
+    path = os.path.join(opts.repo_root, "runs", config.DOMAIN, opts.set_name, "Q1", opts.source_run + ".json")
+    if not os.path.isfile(path):
+        raise SystemExit("source run not found: %s (a Q1 run of the %s set, written with --write-run)"
+                         % (path, opts.set_name))
+    with open(path, encoding="utf-8") as f:
+        source = json.load(f)
+    run = source["run"]
+    if run["query_id"] != "Q1" or run["data_set"] != opts.set_name:
+        raise SystemExit("%s is a run of %s on %s, not of Q1 on %s" % (opts.source_run, run["query_id"],
+                                                                      run["data_set"], opts.set_name))
+    if run["sample"] is not None:
+        raise SystemExit("%s covers only a sample of the main set: replay a full Q1 run" % opts.source_run)
+    accepted = {b["entity"]["value"].rsplit("/", 1)[-1] for b in source["answer"]["results"]["bindings"]}
+    return run, accepted
+
+
+def run_q3_replay(opts, store):
+    """Q3 in the semantic-first order, as the course asks: the decisions of a full Q1 run, replayed on the
+    games that pass the structural restriction. No model calls (the run file has source_run_id and no
+    calls), and the answer must equal the one of the structure-first reference run (the checker compares
+    the two runs when they have the same plan id).
+    """
+    run, accepted = read_source_run(opts)
+    restriction = engine.run_filter(store, opts.query_file, 0, operators.make_functions(
+        fake.AlwaysTrueBackend(), operators.Stats(), quiet=True))
+    print("games that pass the structural restriction:", len(restriction))
+    started = time.time()
+    answer = {e: label for e, label in restriction.items() if e in accepted}
+    finished = time.time()
+    print("games accepted by the replayed Q1 decisions (%s): %d" % (opts.source_run, len(answer)))
+    gt = _gt(opts, "q3")
+    if gt:
+        metrics.evaluate(gt, restriction, answer)
+    return Outcome(runfiles.answer_filter(answer), len(restriction), None, started, finished,
+                   accepted=set(answer), source=run)
+
+
 def run_count(opts, store):
     """Q8: count per decade, reusing the decisions of an earlier Q1 run (no model calls).
 
     `opts.source_run` is the run_id of that Q1 run: its run file is read from runs/.
     """
-    path = os.path.join(opts.repo_root, "runs", config.DOMAIN, opts.set_name, "Q1", opts.source_run + ".json")
-    with open(path, encoding="utf-8") as f:
-        source = json.load(f)
-    accepted = {b["entity"]["value"].rsplit("/", 1)[-1] for b in source["answer"]["results"]["bindings"]}
+    run, accepted = read_source_run(opts)
     started = time.time()
     counts = engine.decade_counts(store, accepted)
     finished = time.time()
@@ -143,4 +185,4 @@ def run_count(opts, store):
     if gt:
         metrics.evaluate_q8(gt, counts)
     n = len(engine.set_members(store, "main"))
-    return Outcome(runfiles.answer_count(counts), n, None, started, finished)
+    return Outcome(runfiles.answer_count(counts), n, None, started, finished, source=run)

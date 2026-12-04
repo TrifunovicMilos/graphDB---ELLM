@@ -105,12 +105,13 @@ def load_prices(path):
 
 def write_run(repo_root, *, query_id, data_set, run_id, plan_id, model, answer, n_input,
               sample, started, finished, wallclock, prices_path, plan_params=None,
-              reference_run_id=None, source_run_id=None, labels=None, model_proxy=None):
+              reference_run_id=None, source_run_id=None, labels=None, model_proxy=None, shipped=False):
     """Builds the run document, validates it with the checker and writes it. Returns the path.
 
     `started`/`finished` are Unix seconds, `wallclock` is seconds, `n_input` is the size of the
     input set (for a join: left x right). With `source_run_id` the run reuses the decisions of
-    another run (Q8) and has no calls of its own.
+    another run (Q3 semantic-first, Q8) and has no calls of its own. `shipped` marks the run that
+    represents the group for this query and set (the leaderboard uses it); at most one per query and set.
     """
     checker = load_checker()
     calls = [] if source_run_id else checker.calls_from_log(config.GATEWAY_LOG, run_id)
@@ -123,7 +124,7 @@ def write_run(repo_root, *, query_id, data_set, run_id, plan_id, model, answer, 
             "source_run_id": source_run_id, "engine": "oxigraph-" + ox.__version__,
             "model_oracle": model, "model_proxy": model_proxy,
             "language_expression": config.LANGEX[query_id], "labels": labels,
-            "n_input_bindings": n_input, "sample": sample, "pool_mode": None, "shipped": False,
+            "n_input_bindings": n_input, "sample": sample, "pool_mode": None, "shipped": bool(shipped),
             "started_at": utc(started), "finished_at": utc(finished), "wallclock_s": round(wallclock, 3),
         },
         "answer": answer,
