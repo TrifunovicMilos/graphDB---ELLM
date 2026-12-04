@@ -3,6 +3,8 @@
 Team project for the course *Graph Databases* 2026/2027. Group: **LLME**.
 Domain: video games with series. Engine: **Oxigraph** (`pyoxigraph`). Every model call goes through the course **LLM gateway**.
 
+[M1 design note](docs/m1-design-note.md) · [Reproduction guide](docs/reproduce.md) · [O1 calibration](o1_cascade/README.md)
+
 ## Overview
 
 SPARQL queries run on a video-game graph and, inside the query, a language model decides on each row. Four operators:
@@ -32,10 +34,10 @@ Everything is measured: quality against the official solutions, cost in model ca
 
 ## Still to do
 
-- Reference runs (`plan ref`) on dev and eval for Q1-Q6, with a cloud model (gateway route + credits).
-- Optimisations: cascade (proxy + oracle), blocking for joins, block prompts; frontier of at least three operating points.
+- The Q1 dev Flash-Lite reference is checked in under provisional group ID `g00`. Record the remaining Q1–Q6 reference runs on dev and eval.
+- Confirm three O1 operating points and the default, record the runs, and evaluate the dev thresholds on eval. Blocking for joins and block prompts remain separate options.
 - Error analysis; Q5 matching beyond identical names. (τ and prompts: done, v1 frozen, see `tau_experiments/`.)
-- The 6 own queries (M2) with answer key under `keys/`, leakage check; design note and report.
+- Six own queries (M2), with answer keys and leakage checks, and the final report.
 
 ## τ and prompts: version v1 (frozen)
 
@@ -66,9 +68,11 @@ What the model sees was chosen with two experiments on the development set (3B m
 │   ├── engine.py        graph loading, running the .rq files, join sampling
 │   ├── metrics.py       evaluation against gt/*.csv
 │   ├── runfiles.py      official run files
+│   ├── cascade.py       O1: proxy score from log-probabilities, thresholds, cascade backend
 │   └── pipelines.py     one function per query type
 ├── query/               q1 q2 q4 q5 q6 and the q3 plans (.rq)
 ├── tau_experiments/     how τ and the instructions were chosen: scripts, results.csv, logs, README
+├── o1_cascade/          O1 cascade: calibration script, curve and operating points, README
 ├── runs/                official run files (committed)
 ├── keys/                answer keys of our own queries (committed)
 └── data/games/          NOT committed: course data package (dev/, eval/)
@@ -93,6 +97,7 @@ python run.py <Q1|Q2|Q3|Q4|Q5|Q6|Q8> [--llm fake|gateway] [--model NAME] [--set 
               [--n N] [--m M] [--plan ID] [--run-id ID] [--reference-run ID]
               [--source-run ID] [--query-file FILE] [--write-run] [--yes]
               [--tau ID] [--instr ID] [--inputs FILE]
+              [--proxy-model NAME] [--theta-low X] [--theta-high Y] [--target T]
 ```
 
 | Option | Meaning |
@@ -107,6 +112,7 @@ python run.py <Q1|Q2|Q3|Q4|Q5|Q6|Q8> [--llm fake|gateway] [--model NAME] [--set 
 | `--yes` | skip the confirmation on big runs |
 | `--tau`, `--instr` | another τ / instructions than the frozen ones (only those registered by `tau_experiments/variants.py`; experiments only) |
 | `--inputs` | file with one game code per line: run only on these games (tests and experiments; not with `--write-run`) |
+| `--plan o1...` | the O1 cascade (filter queries): `--model` is the oracle, `--proxy-model` the cheap model, `--theta-low` / `--theta-high` the thresholds from `o1_cascade/calibrate.py`; see `o1_cascade/README.md` |
 
 Examples:
 
@@ -142,8 +148,9 @@ Notes:
 
 ## Open points
 
-- Group id: the checker accepts only `g` + two digits (e.g. `g07`); our group name ELLM is not a valid id. Ask the course for the number and set it in `config.py` (or `SEMOPS_GROUP_ID`).
-- Which model is the oracle for the official runs, and prices of the cloud models in `prices.json`.
+- **TODO: O1 operating points.** Decide which operating points to report and which to ship (proposed 0.90 / 0.96 / 0.99, ship 0.96; see `o1_cascade/README.md`), then run them on dev and, with the same thresholds, on eval.
+- **TODO: real group id.** `semops/config.py` still uses the placeholder `GROUP_ID = "g00"` (the course assigns a `gNN` id; ask on Moodle or the professor). The checker accepts only `g` + two digits (e.g. `g07`), so the group name cannot be used. Until it is set, every run file and run id says `g00`. Once known: set `GROUP_ID` (or `SEMOPS_GROUP_ID`), then **re-run every `--write-run` made with `g00`** (reference runs, O1 operating points) with the real id. The model answers come from the gateway cache, so this costs nothing; delete the old `g00` files under `runs/` afterwards. Not needed for tests, experiments or calibration on dev.
+- Confirm the official oracle and the approved cloud budget. The existing Q1 dev reference uses `gemini-3.5-flash-lite`, with its rates recorded in `prices.json`.
 - P178 (developer) in τ: allowed by the property catalogue but it is the Q5 solution; not used for now.
 - Q6: with the J5 instructions the 3B model reaches F1 0.74 on 10 dev games (it was 0.14); the wrong pairs left share a publisher with the game. Next: blocking (O2) or the cascade's oracle.
 - How cache hits count in the official costs: the checker records `cache_hit` for each call.
