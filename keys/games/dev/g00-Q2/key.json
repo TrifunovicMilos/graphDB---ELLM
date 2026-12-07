@@ -1,0 +1,20 @@
+{"head": {"vars": ["entity"]}, "results": {"bindings": [
+  {"entity": {"type": "uri", "value": "http://www.wikidata.org/entity/Q113377532"}},
+  {"entity": {"type": "uri", "value": "http://www.wikidata.org/entity/Q1277597"}},
+  {"entity": {"type": "uri", "value": "http://www.wikidata.org/entity/Q1288651"}},
+  {"entity": {"type": "uri", "value": "http://www.wikidata.org/entity/Q1328166"}},
+  {"entity": {"type": "uri", "value": "http://www.wikidata.org/entity/Q1928752"}},
+  {"entity": {"type": "uri", "value": "http://www.wikidata.org/entity/Q1986744"}},
+  {"entity": {"type": "uri", "value": "http://www.wikidata.org/entity/Q215861"}},
+  {"entity": {"type": "uri", "value": "http://www.wikidata.org/entity/Q219119"}},
+  {"entity": {"type": "uri", "value": "http://www.wikidata.org/entity/Q23303396"}},
+  {"entity": {"type": "uri", "value": "http://www.wikidata.org/entity/Q24031923"}},
+  {"entity": {"type": "uri", "value": "http://www.wikidata.org/entity/Q3480854"}},
+  {"entity": {"type": "uri", "value": "http://www.wikidata.org/entity/Q39045510"}},
+  {"entity": {"type": "uri", "value": "http://www.wikidata.org/entity/Q5223806"}},
+  {"entity": {"type": "uri", "value": "http://www.wikidata.org/entity/Q526700"}},
+  {"entity": {"type": "uri", "value": "http://www.wikidata.org/entity/Q547991"}},
+  {"entity": {"type": "uri", "value": "http://www.wikidata.org/entity/Q614287"}},
+  {"entity": {"type": "uri", "value": "http://www.wikidata.org/entity/Q64433358"}},
+  {"entity": {"type": "uri", "value": "http://www.wikidata.org/entity/Q96247255"}}
+]}}

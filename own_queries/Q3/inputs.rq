@@ -1,0 +1,10 @@
+PREFIX wd:   <http://www.wikidata.org/entity/>
+PREFIX wdt:  <http://www.wikidata.org/prop/direct/>
+PREFIX ex:   <http://example.org/semop/>
+# The structural restriction of Q3 alone, on visible statements: one row per (game, Nintendo platform),
+# no DISTINCT, so that the duplicate rows are counted.
+SELECT ?e WHERE {
+  ?e ex:inSet ex:set-main ;
+     wdt:P400 ?platform .
+  ?platform wdt:P176 wd:Q8093 .
+}

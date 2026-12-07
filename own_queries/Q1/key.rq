@@ -1,0 +1,13 @@
+PREFIX wd:   <http://www.wikidata.org/entity/>
+PREFIX wdt:  <http://www.wikidata.org/prop/direct/>
+PREFIX xsd:  <http://www.w3.org/2001/XMLSchema#>
+PREFIX ex:   <http://example.org/semop/>
+# Answer key, Q1 type: the main-set games whose hidden genre (P136) reaches sports video game (Q868217)
+# through subclass of / part of. Racing video games are in (see query.json). Left out by decision after the
+# hand check of the expansion: the subtrees of parkour video game (Q99015944) and dance video game (Q2187138).
+SELECT DISTINCT ?e WHERE {
+  ?e ex:inSet ex:set-main ;
+     wdt:P136 ?g .
+  ?g (wdt:P279|wdt:P361)* wd:Q868217 .
+  FILTER NOT EXISTS { VALUES ?x { wd:Q99015944 wd:Q2187138 } ?g (wdt:P279|wdt:P361)* ?x }
+}

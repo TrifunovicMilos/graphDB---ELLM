@@ -1,0 +1,14 @@
+PREFIX wd:   <http://www.wikidata.org/entity/>
+PREFIX wdt:  <http://www.wikidata.org/prop/direct/>
+PREFIX xsd:  <http://www.w3.org/2001/XMLSchema#>
+PREFIX ex:   <http://example.org/semop/>
+# Answer key, Q4 type: the game and one of its true labels, one row per label. A label is true when the
+# hidden genre (P136) reaches it through subclass of / part of. As in Q1, the parkour and dance subtrees do
+# not count for the sports label.
+SELECT DISTINCT ?e ?label WHERE {
+  VALUES ?label { wd:Q868217 wd:Q472055 wd:Q1610017 wd:Q4282636 wd:Q846224 wd:Q744038 }
+  ?e ex:inSet ex:set-main ;
+     wdt:P136 ?g .
+  ?g (wdt:P279|wdt:P361)* ?label .
+  FILTER(?label != wd:Q868217 || NOT EXISTS { VALUES ?x { wd:Q99015944 wd:Q2187138 } ?g (wdt:P279|wdt:P361)* ?x })
+}

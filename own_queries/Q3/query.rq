@@ -1,0 +1,15 @@
+PREFIX ex:   <http://example.org/semop/>
+PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
+PREFIX wd:   <http://www.wikidata.org/entity/>
+PREFIX wdt:  <http://www.wikidata.org/prop/direct/>
+# Own query Q3: the structural restriction in a DISTINCT subquery (one row per game), then the filter of Q1,
+# in the shape of the reference plan (query/q3_struttura_prima.rq).
+SELECT ?e ?label WHERE {
+  { SELECT DISTINCT ?e WHERE {
+      ?e a ex:VideoGame ; ex:inSet ex:set-main ; wdt:P400 ?platform .
+      ?platform wdt:P176 wd:Q8093 .
+  } ORDER BY ?e LIMIT __N__ }
+  ?e rdfs:label ?label .
+  ?e ex:tau ?tau .
+  FILTER( ex:sem_filter(?tau, "the game is a sports video game, motorsport included") )
+}

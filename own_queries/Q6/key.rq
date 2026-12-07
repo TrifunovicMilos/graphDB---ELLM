@@ -1,0 +1,12 @@
+PREFIX wd:   <http://www.wikidata.org/entity/>
+PREFIX wdt:  <http://www.wikidata.org/prop/direct/>
+PREFIX ex:   <http://example.org/semop/>
+# Answer key, Q6 type: the (game, series) pairs of the small join set that share a genre: the same genre item is a
+# hidden statement of the game (P136) and a visible statement of the series (P136). No hierarchy expansion, as in
+# the common Q6: through the hierarchy, the broad "action game" decided most pairs (see query.json).
+SELECT DISTINCT ?l ?r WHERE {
+  ?l ex:inSet ex:set-q6_left ;
+     wdt:P136 ?g .
+  ?r ex:inSet ex:set-q6_right ;
+     wdt:P136 ?g .
+}

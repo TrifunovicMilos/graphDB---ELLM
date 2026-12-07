@@ -3,11 +3,16 @@
 Each own query lives in own_queries/<type>/, type Q1, Q2, Q3, Q4, Q6, Q8 (Q7 optional); start by
 copying the folder of the same type from own_queries/selftest/:
     query.json  the question, the language expression (criterion), the label set (Q4 type), the
-                leak terms (words that would state the answer in the text) and notes
+                leak terms (words that would state the answer in the text), the hidden property whose
+                values the key expands ("hidden_property", e.g. "P136") and the value it expands to
+                ("expands", e.g. "Q868217"; a Q4 type uses its labels), both optional, and notes
     key.rq      the answer-key query, run on the visible AND the hidden statements (graph.nt + hidden.nt),
                 with the hierarchical expansion (wdt:P279|wdt:P361)* where it applies. Columns, in order:
                 filter types (Q1-Q3) ?entity; Q4 ?entity ?label (one row per true label, the label as an
                 item); joins (Q6, Q7) ?left ?right; Q8 ?entity ?group
+    inputs.rq   optional, Q3 type: the structural restriction alone (one column, ?entity, one row per
+                solution, no DISTINCT), so that the positive rate and the keyword baseline are computed
+                inside the restriction and the duplicate rows are counted
 
 Usage, from the project folder:
     python own_queries/build_keys.py              # all own queries: keys for dev and eval, summary, leakage files
@@ -29,7 +34,7 @@ import re
 import sys
 import tempfile
 import time
-from collections import Counter
+from collections import Counter, defaultdict
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
@@ -58,7 +63,20 @@ def read_set(data_dir):
         entities = {r["qid"]: r for r in csv.DictReader(f)}
     with open(os.path.join(data_dir, "labels.csv"), encoding="utf-8", newline="") as f:
         labels = {r["qid"]: r["label"] for r in csv.DictReader(f)}
-    return {"store": store, "sets": members, "entities": entities, "labels": labels, "dir": data_dir}
+    parents = defaultdict(set)
+    with open(os.path.join(data_dir, "hierarchy.csv"), encoding="utf-8", newline="") as f:
+        for r in csv.DictReader(f):
+            if r["property"] in ("P279", "P361"):
+                parents[r["child"]].add(r["parent"])
+    statements = {}
+    for name, part in (("statements.csv", "visible"), ("hidden_statements.csv", "hidden")):
+        by_entity = defaultdict(lambda: defaultdict(set))
+        with open(os.path.join(data_dir, name), encoding="utf-8", newline="") as f:
+            for r in csv.DictReader(f):
+                by_entity[r["qid"]][r["property"]].add(r["value"])
+        statements[part] = by_entity
+    return {"store": store, "sets": members, "entities": entities, "labels": labels, "dir": data_dir,
+            "visible": statements["visible"], "hidden": statements["hidden"], "parents": parents}
 
 
 def term_value(term):
@@ -87,6 +105,60 @@ def run_key(data, text, kind, qtype):
     else:
         kept = {x for x in rows if x[0] in S.get("main", set())}
     return kept, len(rows) - len(kept)
+
+
+def run_inputs(data, text):
+    """The restriction of a Q3-type query: (its main-set entities, its number of solution rows)."""
+    result = data["store"].query(text)
+    name = result.variables[0].value
+    entities, n_rows = set(), 0
+    for r in result:
+        if r[name] is not None:
+            n_rows += 1
+            entities.add(term_value(r[name]))
+    return entities & data["sets"].get("main", set()), n_rows
+
+
+def stems(label):
+    """A value's label and its stem without 'video game' / 'game': the words that would name it."""
+    label = label.lower()
+    out = {label}
+    for suffix in (" video game", " game"):
+        if label.endswith(suffix) and len(label) - len(suffix) > 3:
+            out.add(label[: -len(suffix)])
+    return out
+
+
+def ancestors(data, v):
+    """The values above v through subclass of / part of (the hierarchy edges of the slice)."""
+    seen, todo = set(), [v]
+    while todo:
+        for p in data["parents"].get(todo.pop(), ()):
+            if p not in seen:
+                seen.add(p)
+                todo.append(p)
+    return seen
+
+
+def expansion(data, kind, rows, prop, targets=None):
+    """What the hierarchy expansion brings in: the direct values of the hidden property through which the
+    positives reach the expanded value (`targets`; a classification uses its labels). Without targets, all
+    the direct values of the positives. A Counter for a filter or a count, {label: Counter} for a
+    classification, None for a join."""
+    if not prop or kind == "join":
+        return None
+
+    def via(e, goal):
+        values = data["hidden"][e].get(prop, set())
+        if not goal:
+            return values
+        return {v for v in values if ({v} | ancestors(data, v)) & goal}
+    if kind == "classify":
+        per = defaultdict(Counter)
+        for e, label in rows:
+            per[label].update(via(e, {label}))
+        return per
+    return Counter(v for e in {r[0] for r in rows} for v in via(e, set(targets or ())))
 
 
 def key_document(kind, rows):
@@ -139,8 +211,9 @@ def tau_of(data, q):
     return prompts.tau(config.DEFAULT_TAU, e["label"], e["description_screened"], e["lead"])
 
 
-def stats(data, kind, qtype, rows, terms):
-    """Positive rate and the text checks of one key on one set (a dict of printable values)."""
+def stats(data, kind, qtype, rows, terms, prop=None, restriction=None, targets=None):
+    """Positive rate and the text checks of one key on one set (a dict of printable values).
+    `restriction` = (entities, rows) of a Q3-type query: the rate and the baseline are computed inside it."""
     S, out = data["sets"], {}
     if kind == "join":
         side = "q6" if qtype == "Q6" else "q7"
@@ -150,8 +223,20 @@ def stats(data, kind, qtype, rows, terms):
             len({l for l, _ in rows}), n_left, 100 * len(rows) / (n_left * n_right), n_left * n_right)
         cue = sum(1 for l, r in rows if contains(data["entities"][l]["label"], data["labels"].get(r, r)))
         out["text"] = "%d of %d true pairs: the left label contains the right label" % (cue, len(rows))
+        if prop:
+            named = 0
+            for l, r in rows:
+                values = data["visible"][r].get(prop, set()) | data["hidden"][r].get(prop, set())
+                words = set().union(*(stems(data["labels"].get(v, v)) for v in values)) if values else set()
+                named += any(contains(tau_of(data, l), w) for w in words)
+            out["text"] += "; in %d (%.0f%%) the left text names a %s value of the right entity" % (
+                named, 100 * named / len(rows) if rows else 0, prop)
         return out
     inputs = S.get("main", set())
+    if restriction is not None:
+        inputs, n_rows = restriction
+        out["restriction"] = "%d of %d main-set entities (%.1f%%), in %d rows" % (
+            len(inputs), len(S.get("main", ())), 100 * len(inputs) / len(S.get("main", ())), n_rows)
     positives = {r[0] for r in rows}
     out["key"] = "%d entities" % len(positives)
     if kind == "classify":
@@ -165,7 +250,8 @@ def stats(data, kind, qtype, rows, terms):
         out["rate"] = "%.1f%% of %d positive; per group: %s" % (
             100 * len(positives) / len(inputs), len(inputs), ", ".join("%s %d" % (g, per[g]) for g in sorted(per)))
     else:
-        out["rate"] = "%.1f%% (%d of %d)" % (100 * len(positives) / len(inputs), len(positives), len(inputs))
+        out["rate"] = "%.1f%% (%d of %d%s)" % (100 * len(positives) / len(inputs), len(positives), len(inputs),
+                                              " inside the restriction" if restriction is not None else "")
     if terms:
         hit = {q for q in inputs if any(contains(tau_of(data, q), t) for t in terms)}
         tp = len(hit & positives)
@@ -173,11 +259,18 @@ def stats(data, kind, qtype, rows, terms):
             tp / len(positives) if positives else 0, tp / len(hit) if hit else 0, tp, len(hit - positives))
     else:
         out["text"] = "no leak terms given"
+    exp = expansion(data, kind, rows, prop, targets)
+    if exp is not None:
+        def top(counter, n=8):
+            return ", ".join("%s %d" % (data["labels"].get(v, v), c) for v, c in counter.most_common(n))
+        out["expansion"] = ("; ".join("%s: %s" % (data["labels"].get(l, l), top(c, 5)) for l, c in sorted(exp.items()))
+                            if kind == "classify" else top(exp))
     return out
 
 
 def leakage_file(path, data, kind, rows, d, terms):
-    """The tau of 20 random positives (seed 42) of the evaluation set, to read by hand."""
+    """The tau of 20 random positives (seed 42) of the evaluation set, to read by hand, after what the
+    hierarchy expansion brings in (to check by hand too, as the slides ask)."""
     rng = random.Random(42)
     items = sorted(rows)
     sample = rng.sample(items, min(20, len(items)))
@@ -185,6 +278,20 @@ def leakage_file(path, data, kind, rows, d, terms):
              "Evaluation set, tau %s (the frozen text), 20 random positives (seed 42). Read each text: if it "
              "states the answer, the query measures string matching. Leak terms: %s." % (
                  config.DEFAULT_TAU, ", ".join(terms) or "none"), ""]
+    targets = d.get("expands")
+    exp = expansion(data, kind, rows, d.get("hidden_property"), [targets] if isinstance(targets, str) else targets)
+    if exp is not None:
+        lines += ["## What the hierarchy expansion brings in", "",
+                  "The direct values of %s through which the positives (eval) enter the key%s. Decide whether each "
+                  "one belongs, and write the decision in query.json (notes)." % (
+                      d.get("hidden_property"), "" if (targets or kind == "classify") else
+                      " (no `expands` in query.json: all their direct values)"), ""]
+        groups = sorted(exp.items()) if kind == "classify" else [(None, exp)]
+        for label, counter in groups:
+            if label is not None:
+                lines += ["**%s**" % data["labels"].get(label, label), ""]
+            lines += ["- %s: %d" % (data["labels"].get(v, v), c) for v, c in counter.most_common()] + [""]
+        lines += ["## 20 positives", ""]
     for row in sample:
         q = row[0]
         hits = [t for t in terms if contains(tau_of(data, q), t)]
@@ -206,6 +313,9 @@ def read_definition(folder):
         d = json.load(f)
     with open(os.path.join(folder, "key.rq"), encoding="utf-8") as f:
         d["key_query"] = f.read()
+    if os.path.isfile(os.path.join(folder, "inputs.rq")):
+        with open(os.path.join(folder, "inputs.rq"), encoding="utf-8") as f:
+            d["inputs_query"] = f.read()
     d["type"] = d.get("type") or os.path.basename(folder)
     if d["type"] not in TYPES:
         raise SystemExit("%s: type %s is not one of %s (Q5 is not an own-query type)" % (folder, d["type"], ", ".join(TYPES)))
@@ -261,7 +371,10 @@ def main():
             path = os.path.join(keys_root, "keys", config.DOMAIN, s, qid, "key.json")
             write_key(path, key_document(kind, rows))
             problems = validate(path, kind)
-            line[s] = stats(data[s], kind, d["type"], rows, terms)
+            restriction = run_inputs(data[s], d["inputs_query"]) if d.get("inputs_query") else None
+            targets = d.get("expands")
+            line[s] = stats(data[s], kind, d["type"], rows, terms, d.get("hidden_property"), restriction,
+                            [targets] if isinstance(targets, str) else targets)
             msg = "%s %-4s %-14s %-11s rows outside the input set dropped: %d | checker: %s" % (
                 d["type"], s, qid, line[s]["key"], dropped,
                 "not run (set SEMOPS_CHECKER_PATH)" if problems is None else ("ok" if not problems else "; ".join(problems)))
@@ -292,6 +405,10 @@ def main():
                   "- Key: dev %s, eval %s" % (line["dev"]["key"], line["eval"]["key"]),
                   "- Positive rate (eval): %s" % line["eval"]["rate"],
                   "- Text check (eval): %s" % line["eval"]["text"]]
+        if "restriction" in line["eval"]:
+            lines.append("- Restriction: dev %s; eval %s" % (line["dev"]["restriction"], line["eval"]["restriction"]))
+        if "expansion" in line["eval"]:
+            lines.append("- What the expansion brings in (eval, direct values): %s" % line["eval"]["expansion"])
         if d.get("notes"):
             lines.append("- Notes: %s" % d["notes"])
         lines.append("")

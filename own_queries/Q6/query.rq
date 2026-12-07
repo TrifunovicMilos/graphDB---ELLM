@@ -1,0 +1,14 @@
+PREFIX ex:   <http://example.org/semop/>
+PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
+PREFIX wd:   <http://www.wikidata.org/entity/>
+PREFIX wdt:  <http://www.wikidata.org/prop/direct/>
+# Own query Q6: sem_join on the small join set, nested loop, in the shape of the reference plan (query/q6.rq).
+SELECT ?l ?r ?llabel ?rlabel WHERE {
+  __VALUES_L__
+  __VALUES_R__
+  ?l ex:inSet ex:set-q6_left ; rdfs:label ?llabel .
+  ?l ex:tau ?ltau .
+  ?r ex:inSet ex:set-q6_right ; rdfs:label ?rlabel .
+  ?r ex:tau ?rtau .
+  FILTER( ex:sem_join(?ltau, ?rtau, "the game and the series share a genre") )
+}

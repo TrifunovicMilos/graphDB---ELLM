@@ -28,12 +28,17 @@ Hidden properties of the games domain: P136 genre, P179 part of the series, P155
    - the criterion ℓ;
    - for Q4, the label set;
    - the leak terms, the words that would state the answer;
-   - notes, for example a decision on a borderline case of the expansion.
+   - notes, for example a decision on a borderline case of the expansion;
+   - optional: `hidden_property` (`P136`) and `expands` (the value the key expands to, e.g. `Q868217`), so that
+     the leakage file lists the subgenres through which the positives enter the key, for the hand check.
 3. Edit `key.rq`. It runs on `graph.nt` + `hidden.nt`. Its columns, in order:
    - Q1–Q3: the entity;
    - Q4: the entity and one true label as an item, one row per label;
    - Q6: left and right;
    - Q8: the entity and its group.
+
+   Optional, for a Q3 type: `inputs.rq`, the structural restriction alone (one column, no `DISTINCT`). With it, the
+   positive rate and the keyword baseline are computed inside the restriction, and the duplicate rows are counted.
 4. Build and check:
    ```bash
    export SEMOPS_CHECKER_PATH=/absolute/path/to/semops_check.py   # validates every key.json with the course checker
