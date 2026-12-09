@@ -18,7 +18,7 @@ import runpy
 import tempfile
 import time
 
-from semops import cascade, config, engine, fake, operators, pipelines, prompts, runfiles
+from semops import cascade, config, engine, fake, metrics, operators, pipelines, prompts, runfiles
 from semops.gateway import Gateway, GatewayError
 from semops.operators import ModelCallError
 
@@ -177,6 +177,8 @@ if a.write_run:
                   "tau": a.tau, "instructions": a.instr, "query_file": a.query_file}
         if a.query_id == "Q3":
             params["order"] = config.Q3_ORDER.get(os.path.basename(a.query_file), "other shape")
+        if kind == "extract":
+            params["resolver"] = metrics.RESOLVER_VERSION
         if a.cascade:
             params.update(proxy_score=cascade.SCORE_METHOD, theta_low=a.theta_low, theta_high=a.theta_high,
                           target_f1_ref=a.target)

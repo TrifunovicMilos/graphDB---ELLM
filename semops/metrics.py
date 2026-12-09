@@ -3,7 +3,7 @@
 Every function prints a short report. Called by pipelines.py right after a query has run,
 only when the gt file exists.
 """
-import csv, os
+import csv, os, re, unicodedata
 from collections import Counter
 
 from .config import LABELS as Q4_LABELS, NAME_TO_QID
@@ -88,31 +88,117 @@ def evaluate_q4(gt_file, answers, game_names):
 
 
 # ---- extraction (Q5): matching a string to an entity, then accuracy ----
-def normalize_name(text):
-    return " ".join(text.lower().split()).rstrip(".")
+# Resolver v2 (9 Dec 2026, analysis/q5-matching.md). The model's string is matched to an entity of
+# labels.csv / aliases.csv; the first step that yields exactly one entity wins:
+#   1. the exact name (case, spaces, final dot, quotes and parenthetical remarks ignored);
+#   2. the name without legal suffixes (Inc., Ltd., Corp., Co., GmbH, ...) and a leading "The";
+#   3. the name without the wider company words as well (Studios, Games, Entertainment, ...);
+# each first on the whole string, then on its parts when it names several companies
+# ("A and B", "A, B", "A & B", "A / B", "X's Y").
+# Tie-break when a name fits several entities: prefer the entities whose label (not only an alias)
+# has that name; among them, the one that is more often the developer (P178) of games OUTSIDE the
+# input set in the visible graph. The input games' own statements are never read, so their answer
+# cannot leak into the matching. Rules chosen on dev; eval uses them unchanged.
+RESOLVER_VERSION = "v2"
 
-# reads labels.csv and aliases.csv and builds two dictionaries:
-#   index = {normalized name: set of codes}   names = {code: label}
-def load_index(folder):
-    index, names = {}, {}
+LEGAL_WORDS = r"inc|incorporated|ltd|llc|co|corp|corporation|company|limited|gmbh|kk|k\.k|s\.a|s\.r\.l|srl|plc|ag|ab|oy|spa|pty|holdings?"
+WIDE_WORDS = LEGAL_WORDS + r"|studios?|games|entertainment|interactive|software|productions?"
+SEPARATORS = r"\s+and\s+|,\s+|\s*&\s*|\s*/\s*|;\s*|\s+with\s+"
+
+
+def normalize_name(text):
+    text = unicodedata.normalize("NFKC", text).lower()
+    text = re.sub(r"\([^)]*\)", " ", text)
+    text = text.replace("\u2019", "'").strip(" \"'")
+    return " ".join(text.split()).rstrip(".").strip()
+
+
+def _relaxed(text, words):
+    text = re.sub(r"^the\s+", "", normalize_name(text))
+    text = re.sub(r"[.,]", " ", text)
+    text = re.sub(r"\b(%s)\b" % words, " ", text)
+    return " ".join(text.split())
+
+
+class NameIndex:
+    """Three name tables (exact, without legal suffixes, without company words), the entities whose
+    label has each name, and the developer counts outside the input set used by the tie-break."""
+
+    def __init__(self):
+        self.tables = [(normalize_name, {}, {}),
+                       (lambda t: _relaxed(t, LEGAL_WORDS), {}, {}),
+                       (lambda t: _relaxed(t, WIDE_WORDS), {}, {})]
+        self.prior = Counter()
+
+    def add(self, name, qid, is_label):
+        for key_of, by_name, by_label in self.tables:
+            k = key_of(name)
+            if k:
+                by_name.setdefault(k, set()).add(qid)
+                if is_label:
+                    by_label.setdefault(k, set()).add(qid)
+
+
+# reads labels.csv and aliases.csv (the names) and graph.nt (the developer counts for the tie-break)
+#   returns index (a NameIndex) and names = {code: label}
+def load_index(folder, input_set="main"):
+    index, names = NameIndex(), {}
     for file, column in (("labels.csv", "label"), ("aliases.csv", "alias")):
         with open(os.path.join(folder, file), encoding="utf-8", newline="") as f:
             for row in csv.DictReader(f):
-                index.setdefault(normalize_name(row[column]), set()).add(row["qid"])
+                index.add(row[column], row["qid"], column == "label")
                 if column == "label":
                     names[row["qid"]] = row[column]
+    inputs = set()
+    with open(os.path.join(folder, "entities.csv"), encoding="utf-8", newline="") as f:
+        for row in csv.DictReader(f):
+            if input_set in row.get("sets", "").split("|"):
+                inputs.add(row["qid"])
+    with open(os.path.join(folder, "graph.nt"), encoding="utf-8") as f:
+        for line in f:
+            parts = line.split()
+            if len(parts) > 2 and parts[1].endswith("/P178>"):
+                subject = parts[0].rsplit("/", 1)[-1].rstrip(">")
+                if subject not in inputs:
+                    index.prior[parts[2].rsplit("/", 1)[-1].rstrip(">")] += 1
     return index, names
+
+
+def _pick(candidates, labelled, prior):
+    if len(candidates) == 1:
+        return next(iter(candidates))
+    if not candidates:
+        return None
+    named = candidates & labelled
+    if len(named) == 1:
+        return next(iter(named))
+    ranked = sorted(named or candidates, key=lambda q: -prior[q])
+    return ranked[0] if prior[ranked[0]] > prior[ranked[1]] else None
+
 
 # tries to turn the model string into an entity code
 # resolve("Nintendo", index) -> ("Q8093", "ok")
-# status: "ok", "empty", "not found" or "ambiguous" (several entities with that name)
+# status: "ok", "empty", "not found" or "ambiguous" (several entities fit and the tie-break cannot choose)
 def resolve(string, index):
-    if not string.strip():
+    if not string or not string.strip():
         return None, "empty"
-    candidates = index.get(normalize_name(string), set())
-    if len(candidates) == 1:
-        return next(iter(candidates)), "ok"
-    return None, ("not found" if not candidates else "ambiguous")
+    parts = [string]
+    pieces = [p for p in re.split(SEPARATORS, string) if p.strip()]
+    if len(pieces) > 1:
+        parts += pieces
+    possessive = re.match(r"(.+?)'s\s+(.+)", string)
+    if possessive:
+        parts += [possessive.group(2), possessive.group(1)]
+    ambiguous = False
+    for part in parts:
+        for key_of, by_name, by_label in index.tables:
+            k = key_of(part)
+            candidates = by_name.get(k, set())
+            q = _pick(candidates, by_label.get(k, set()), index.prior)
+            if q:
+                return q, "ok"
+            ambiguous = ambiguous or len(candidates) > 1
+    return None, ("ambiguous" if ambiguous else "not found")
 
 
 # EVALUATION
