@@ -3,7 +3,7 @@
 Team project for the course *Graph Databases* 2026/2027. Group: **LLME**.
 Domain: video games with series. Engine: **Oxigraph** (`pyoxigraph`). Every model call goes through the course **LLM gateway**.
 
-[M1 design note](docs/m1-design-note.md) · [Reproduction guide](docs/reproduce.md) · [O1 calibration](o1_cascade/README.md) · [Work split for M2](docs/work-split.md)
+[M1 design note](docs/m1-design-note.md) · [M2 note](docs/m2-note.md) · [Reproduction guide](docs/reproduce.md) · [O1 calibration](o1_cascade/README.md) · [Work split for M2](docs/work-split.md)
 
 ## Overview
 
@@ -26,39 +26,60 @@ Everything is measured: quality against the official solutions, cost in model ca
 | Q1, Q2 filters | done |
 | Q3 restriction + filter | done: two official runs with plan `ref`, as in the course example. The **structure-first** reference, `q3_struttura_prima` (259 calls on dev), and the **semantic-first** order replayed from a full Q1 run (`--source-run`, no calls). `q3_naive` and the live `q3_semantica_prima` are shapes of the order study |
 | Q4 classification | done (the 8 labels are an enum of the answer schema) |
-| Q5 extraction | done, simple matching |
+| Q5 extraction | done; resolver v2 (suffixes, multi-developer answers, tie-break): [`analysis/q5-matching.md`](analysis/q5-matching.md) |
 | Q6 join 50 x 100 | done, nested loop (5,000 pairs) |
 | Q7 large join (optional) | missing (blocking with embeddings) |
 | Q8 count per decade | done, replays a Q1 run |
 | Run files (`semops-run/1`) | written by `run.py --write-run`; `--ship` marks the run the leaderboard uses |
-| Evaluation-order study (M2) | Q1 in 5 shapes, Q3 in 4, results with the stub on dev and eval: [`order_study/`](order_study/README.md) |
-| Own queries (M2) | key builder ready, with positive rates and leakage check: [`own_queries/`](own_queries/README.md). The six queries are still to choose |
-| O1 cascade | Q1 dev reference run and calibration done; operating points to choose: [`o1_cascade/`](o1_cascade/README.md) |
+| Evaluation-order study (M2) | done: Q1 in 5 shapes, Q3 in 4, with the stub and through the gateway (counts from the log): [`order_study/`](order_study/README.md), [`docs/report/order-study.md`](docs/report/order-study.md) |
+| Own queries (M2) | done: six queries with keys, positive rates and leakage checks: [`own_queries/summary.md`](own_queries/summary.md) |
+| O1 cascade | calibrated on Q1 dev; three operating points run on dev, 0.96 shipped: [`o1_cascade/`](o1_cascade/README.md) |
 
-## M2 (10 December): what is left
+## M2 (10 December): status and handover
 
-The course's M2 covers four things: the engine binding with the reference plans, the evaluation-order study, the common queries on the development set, and our six queries with their answer keys.
+The course's M2 is the **reference system**: reference plans, the evaluation-order study, the common queries on the development set, and our six queries. The slides give no document format; the evidence is this repository. The summary for the TA is [`docs/m2-note.md`](docs/m2-note.md).
 
-- [ ] **Real group id** (ask the course), in `semops/config.py`. Until then every file says `g00`.
-- [ ] **Reference runs on dev** with the oracle, plan `ref`, `--write-run`:
-  - live: Q1 (done, as `g00`), Q2, Q3 structure-first, Q4, Q5, Q6 (5,000 pairs);
-  - free replays of the Q1 run: Q3 semantic-first and Q8 (`--source-run`).
+**Done.** Checker on the whole repository: 11 run files, 0 errors. The 7 warnings only say that eval runs are missing, which is M3 work.
+- **Reference plans:** one call per distinct binding, verified in the gateway log.
+- **Dev reference runs of every common query:** Q1–Q6 and Q8, Q3 in both orders, with `results.csv`.
+- **Evaluation-order study:** run with the stub and through the gateway.
+- **Six own queries:** keys, positive rates and leakage checks.
+- **Analyses:** the Q1 error analysis ([`analysis/q1-errors.md`](analysis/q1-errors.md)) and the Q5 resolver v2 ([`analysis/q5-matching.md`](analysis/q5-matching.md)).
+- **O1:** three operating points on dev.
 
-  Check them with the checker (`docs/reproduce.md`).
-- [ ] **Evaluation-order study.** The stub results are committed. Still to do:
-  - run it once through the gateway with a warm cache (`python order_study/order_study.py --llm gateway --yes`), for the counts from the log;
-  - write the paragraph for the report.
-- [ ] **Six own queries.** For each one:
-  - choose it and write `own_queries/<type>/`;
-  - build the keys (`python own_queries/build_keys.py`);
-  - read its 20 positives;
-  - commit the keys.
-- [ ] **Error analysis on dev.** Check a sample of the false positives of Q1 by hand, and report how many are true after all.
+**What is left needs no model, no API key and no gateway cache.** Anyone with git, Python and the course checker can do it.
+1. **Fill the two `[to be completed]` lines** in the division of work of `docs/m2-note.md`.
+2. **Group id**, only if the course gives one before the submission. The checker accepts only `g` followed by two digits, such as `g07`:
+   ```bash
+   export SEMOPS_CHECKER_PATH=/absolute/path/to/semops_check.py
+   python tools/set_group_id.py --to g07 --dry-run
+   python tools/set_group_id.py --to g07 --check
+   ```
+   - The script renames the run files, their ids and references, the own-query key folders and the default in `semops/config.py`, then rewrites `results.csv`. Every metric stays identical (tested).
+   - Afterwards, update the group id lines in `docs/m2-note.md` by hand and commit everything.
+3. **Merge into `main` and tag it**, once the group agrees:
+   ```bash
+   git switch main && git pull
+   git merge --no-ff m2-integration -m "M2: reference system"
+   git tag -a m2 -m "M2 submission"
+   git push origin main --tags
+   ```
+4. **Submit** through the channel the TA or Moodle names. If they want a file, export `docs/m2-note.md` to PDF.
 
-After M2:
-- the O1 operating points on dev and, with the same thresholds, on eval;
-- the eval runs, Q7 (optional), the materialization with provenance, the pool and the report;
-- Q5 matching beyond identical names.
+**Only these tasks need the gateway cache, which is on Laszlo's machine until the B2 group cache is set up.** Without the cache they would cost new model calls.
+- Re-running a model query that is already done.
+- A new change of the Q5 matching, because the raw answers are in the cache, not in the run files.
+- The order study through the gateway.
+
+None of them is needed for M2.
+
+**After M2 (M3, 21 December):**
+- the eval references, about 1.7 USD, and O1 on eval with the same thresholds;
+- the runs of our six queries;
+- the materialization with provenance;
+- Q7 (optional);
+- the pool;
+- the B2 group cache, which the final submission must ship.
 
 ## τ and prompts: version v1 (frozen)
 
@@ -105,7 +126,7 @@ What the model sees was chosen with two experiments on the development set (3B m
 
 ## Setup
 
-1. `python -m pip install -r requirements.txt` (pins pyoxigraph 0.5.11, the version the course ran; the committed `g00` Q1 dev reference was recorded with 0.5.13 and is re-run under the real group id anyway)
+1. `python -m pip install -r requirements.txt` (pins pyoxigraph 0.5.13, the version every committed run file was recorded with)
 2. Data: copy the course package to `data/games/` (never commit it; `hidden.nt` least of all).
 3. **Gateway** (separate folder, e.g. `~/llm-gateway`): follow its README and manual. On a Mac with an Intel processor `bash setup.sh` fails on `onnxruntime`; install without the embedding libraries:
    ```bash
@@ -175,8 +196,7 @@ Notes:
 
 ## Open points
 
-- **TODO: O1 operating points.** Decide which operating points to report and which to ship (proposed 0.90 / 0.96 / 0.99, ship 0.96; see `o1_cascade/README.md`), then run them on dev and, with the same thresholds, on eval.
-- **TODO: real group id.** `semops/config.py` still uses the placeholder `GROUP_ID = "g00"` (the course assigns a `gNN` id; ask on Moodle or the professor). The checker accepts only `g` + two digits (e.g. `g07`), so the group name cannot be used. Until it is set, every run file and run id says `g00`. Once known: set `GROUP_ID` (or `SEMOPS_GROUP_ID`), then **re-run every `--write-run` made with `g00`** (reference runs, O1 operating points) with the real id. The model answers come from the gateway cache, so this costs nothing; delete the old `g00` files under `runs/` afterwards. Not needed for tests, experiments or calibration on dev.
+- **Group id.** Every file uses the placeholder `g00`. The tutor indicated the group name, but the course checker accepts only `g` + two digits (e.g. `g07`) and rejects any other id. Once a valid id is known, run `python tools/set_group_id.py --to gNN --check` (no model, no cache; see the M2 section).
 - Confirm the official oracle and the approved cloud budget. The existing Q1 dev reference uses `gemini-3.5-flash-lite`, with its rates recorded in `prices.json`.
 - **Prompt template, to ask the TA.** The slides render `Criterion: <ℓ>\nInput: <τ>`; ours is `Criterion: <ℓ>\n\nItem: <τ>` (`semops/prompts.py`). The criterion goes in verbatim, as required. Changing the template would mean prompt v2: a new cache, new reference runs and a new calibration.
 - **Seed.** The slides ask for temperature 0 and a fixed seed, but the gateway (docs and code in `~/llm-gateway`) has no seed parameter. Say so in the threats to validity, with the variance of deliberate repeated runs (none yet).

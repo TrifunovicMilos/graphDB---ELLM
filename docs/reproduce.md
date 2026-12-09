@@ -4,7 +4,7 @@ Run the project commands from the repository root. The official course `games` p
 
 ## 1. Verify the checked-in evidence offline
 
-Prerequisites are Python, PyOxigraph, the course data and the checker. `requirements.txt` pins pyoxigraph 0.5.11, the version the course ran with the data and the answer keys. The committed `g00` Q1 reference was recorded with 0.5.13; it is re-run under the real group ID anyway (from the gateway cache), and then with the pinned version.
+Prerequisites are Python, PyOxigraph, the course data and the checker. `requirements.txt` pins pyoxigraph 0.5.13, the version every committed run file was recorded with (the course ran the data and the answer keys with 0.5.11). The run files carry the placeholder group id `g00`; `tools/set_group_id.py` relabels them to the assigned id without any model call.
 
 ```bash
 python3 -m venv .venv

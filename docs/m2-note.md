@@ -1,0 +1,139 @@
+# LLME – M2 Note: Reference System
+
+10 December 2026 · Group LLME, games domain · Luca Dusi, Milos Trifunovic, Laszlo Kosa, Edoardo Zanella
+
+All numbers below come from the run files in `runs/games/dev/`, scored by the course checker (`results.csv`: 11 runs, 0 errors).
+- **Engine:** Oxigraph 0.5.13 through pyoxigraph.
+- **Oracle:** Gemini 3.5 Flash-Lite on Vertex AI, through the course gateway.
+- **Prompt version:** v1, frozen: τ = label + English Wikipedia lead, cut at 1,200 characters; instructions F0, C0, M0 and J5.
+- **Group id:** the placeholder `g00`, pending the real id (see Open issues).
+
+## 1. Reference plans
+
+Each common query is implemented with the shape that issues **one model call per distinct binding**: a sub-select that fixes the inputs, followed by the FILTER or BIND that calls the semantic function. The call counts in the gateway log confirm the shape for every query:
+
+| Query | Calls on dev |
+|---|---|
+| Q1, Q2, Q5 | 1,000 each |
+| Q3 | 259 |
+| Q4 | 444 |
+| Q6 (5,000 pairs) | 5,000 |
+| Q8 | 0 (replay of the Q1 decisions) |
+
+Q3 runs in both orders:
+- structure-first, live: the reference plan, shipped;
+- semantic-first, replayed from the cached Q1 decisions.
+
+Both return the same 53 games.
+
+## 2. Evaluation-order study
+
+**Setup.**
+- Queries and shapes: Q1 in five shapes and Q3 in four. The shapes of a query return identical answer sets (Q1: 212 games, Q3: 53).
+- Model: the oracle, with a warm cache (0 USD).
+- Counting: the counts come from the gateway log. Oxigraph has no EXPLAIN, so the call count is our evidence of placement.
+
+| Query | Shape | Calls | Outside input set | Repeated |
+|---|---|---|---|---|
+| Q1 | **subquery (reference, `query/q1.rq`)**, limit-barrier, flat, predicate-first | 1,000 each | 0 | 0 |
+| Q1 | rows-bind (BIND on the rows of a join with P577) | 1,450 | 0 | 450 |
+| Q3 | **structural-first (reference, `query/q3_struttura_prima.rq`)**, limit-barrier | 259 each | 0 | 0 |
+| Q3 | naive-rows (pattern and predicate in one group) | 272 | 0 | 13 |
+| Q3 | semantic-first | 1,000 | 741 | 0 |
+
+**Findings.**
+- Repeated calls are identical requests that the cache answers: they cost time, not money.
+- In Q3, the semantic-first order makes 3.9 times the calls of the reference plan, and 741 of them concern games the structural restriction excludes. On a cold cache those are paid requests, so the evaluation order decides the cost of Q3, not its answer.
+- The counts are identical with the deterministic stub, so placement depends on the engine and not on the model.
+
+Details: `docs/report/order-study.md`.
+
+## 3. Common queries on the development set
+
+| Query | Operator | Result (dev) | Calls | Cost (USD) |
+|---|---|---|---|---|
+| Q1 | sem_filter | F1 0.859 (P 0.835, R 0.885); direct key 0.815 | 1,000 | 0.08 |
+| Q2 | sem_filter | F1 0.800 (P 0.80, R 0.80; 30 positives) | 1,000 | 0.08 |
+| Q3 | filter after a restriction | F1 0.833 (P 0.755, R 0.930); both orders give the same answer | 259 | 0 (cache) |
+| Q4 | sem_classify | macro-F1 0.869, accuracy 0.856, hit rate 0.858; 0 labels outside L | 444 | 0.06 |
+| Q5 | sem_map | accuracy 0.738, unresolved 17.8% | 1,000 | 0.10 |
+| Q6 | sem_join | F1 0.969 (P 1.00, R 0.94) | 5,000 | 0.81 |
+| Q8 | filter + group | mean absolute relative error 0.066 | 0 | 0 |
+
+All runs had 0 parse failures. The dev references cost 1.13 USD in total.
+
+## 4. What the errors show
+
+**Q1: the false positives** (`analysis/q1-errors.md`). We read all 35 of them, each against its Wikipedia article:
+
+| Group | Count |
+|---|---|
+| Platformers by Wikipedia (18 by the very text the model received) | 21 |
+| Borderline: run-and-gun, metroidvania, puzzle-platformer | 10 |
+| Model errors | 4 |
+
+Most false positives are therefore missing genre statements in Wikidata. Counted as positives, they would raise precision from 0.835 to at least 0.934.
+
+**Q1: the false negatives.** 22 of the 23 texts never mention platforming, and 8 of these games enter the key only through the genre hierarchy.
+
+**Q5: matching** (`analysis/q5-matching.md`).
+- The model's developer names are resolved to entities through the label and alias files. Exact matching left 29.2% of the games unresolved.
+- Resolver v2 handles legal and company suffixes and answers that name several companies. Its tie-break prefers label matches, then the entity that is more often developer of games *outside* the input set. The input games' own statements are never read.
+- It raised accuracy from 0.642 to 0.738 on the same cached answers, at no cost. The rules were chosen on dev and will run unchanged on eval.
+
+## 5. Our six queries
+
+The keys run over the hidden statements, with the `(wdt:P279|wdt:P361)*` expansion where it applies. Positive rates and leakage checks are measured on eval. The keyword baseline shows how far the leak terms alone find the positives in τ. Details: `own_queries/summary.md`.
+
+| Type | Question (ℓ) | Key dev / eval | Positive rate (eval) | Keyword baseline on τ (R / P) |
+|---|---|---|---|---|
+| Q1 | sports games, motorsport included | 130 / 457 | 11.4% | 0.30 / 0.91 |
+| Q2 | set in a post-apocalyptic world | 18 / 58 | 1.4% | 0.26 / 0.39 |
+| Q3 | the Q1 filter on games with a Nintendo platform | 60 / 171 | 11.5% of 1,486 | 0.30 / 0.93 |
+| Q4 | gameplay family among six labels | 518 / 2,052 inputs | 1,887 single-label | – |
+| Q6 | the game and the series share a genre | 224 / 297 pairs | 5.9% of pairs | the game's text names the shared genre in 56% of true pairs |
+| Q8 | the Q1 filter per decade | 130 / 457 | tens per decade | as Q1 |
+
+The six labels of Q4 are sports, strategy, simulation, shooter, fighting and role-playing.
+
+**Decisions after reading the positives.**
+- Racing games stay in the sports key, and the criterion says so.
+- The parkour and dance subtrees are left out.
+- Q6 matches genres directly, because through the hierarchy the broad "action game" decided most pairs.
+
+The Q6 leakage figure is reported openly. The query is still decided by the statements of both sides.
+
+## 6. Optimization (ahead of M3)
+
+**O1, the proxy–oracle cascade.**
+- **Proxy:** qwen2.5:3b, through log-probabilities. **Oracle:** Flash-Lite.
+- **Calibration:** on Q1 dev. Three operating points are reproduced exactly by run files.
+- **Thresholds:** fixed for eval.
+
+| Point | Oracle calls | f1_ref | F1 vs key | Cost vs reference |
+|---|---|---|---|---|
+| 0.90 | 57 (5.7%) | 0.900 | 0.820 | −94% |
+| **0.96 (shipped)** | 168 (16.8%) | 0.961 | 0.849 | −83% |
+| 0.99 | 629 (62.9%) | 0.990 | 0.858 | −36% |
+
+## 7. Budget, open issues and next steps
+
+**Budget.** 1.13 USD spent on the dev references, out of 150 USD in credits. The O1 runs, the order study and the Q5 re-run were cache hits.
+
+**Open issues.**
+- **Group id.** The tutor indicated the group name. The course checker, however, accepts only `g` followed by two digits, and rejects any other id in run files and keys. We keep `g00` until this is settled. `tools/set_group_id.py` relabels every run file and key to the assigned id without any model call, and every metric stays identical.
+- **Oxigraph version.** Every run was recorded with 0.5.13. The pin in `requirements.txt` now follows our evidence (0.5.13), while the course ran the data with 0.5.11.
+- **Shared cache.** The group cache on B2 is being set up, so that every member can re-run the references at no cost.
+
+**Next steps (M3).**
+- The eval references, about 1.7 USD.
+- O1 on eval with the same thresholds, and the frontier.
+- The own-query runs.
+- Materialization with provenance.
+- Q7, as a bonus.
+
+**Division of work for M2.**
+- Luca Dusi: the six own queries, the evaluation-order study (shapes, script, stub results), the Q3 replay and the work split.
+- Laszlo Kosa: the dev reference runs, the order study through the gateway, the O1 operating points, the Q1 and Q5 analyses.
+- Milos Trifunovic: [to be completed].
+- Edoardo Zanella: [to be completed].
