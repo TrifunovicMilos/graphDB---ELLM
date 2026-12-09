@@ -9,21 +9,30 @@ A cheap **proxy** answers every input; when it is unsure, the strong **oracle** 
 
 The oracle was chosen on 50 dev games (25 platformers): F1 0.96 for Flash-Lite against 0.76 for the 3B model, with no thinking tokens (5 output tokens per answer). Gemini 3.5 Flash would cost about 25 times more per call because of its default thinking.
 
-## Decision pending: which operating points to report and ship
+## Decision: report 0.90 / 0.96 / 0.99, ship 0.96
 
-Not decided yet (calibration on dev, 24 Nov; see `calibration_dev_q1.md` for all 14 targets from 0.86 to 0.99).
+Decided on 9 December (Part 4), from the calibration on dev (24 Nov; all 14 targets from 0.86 to 0.99 are in `calibration_dev_q1.md`).
 
-| Candidate | Thresholds (θ_low / θ_high) | Oracle calls | f1_ref | F1 vs answer key |
-|---|---|---|---|---|
-| 0.90 | −12.370856 / 3.002084 | 5.7% | 0.900 | 0.820 |
-| 0.95 | −18.569462 / 6.121365 | 14.7% | 0.951 | 0.840 |
-| 0.96 | −18.720532 / 10.692574 | 16.8% | 0.961 | 0.849 |
-| 0.99 | −21.045546 / 14.318511 | 62.9% | 0.990 | 0.858 |
+- **Reported:** 0.90, 0.96 and 0.99. The course asks for at least three operating points.
+- **Shipped:** 0.96. It is the knee of the curve: up to it each +0.01 of f1_ref costs 8–22 oracle calls, beyond it 100–250.
+- 0.95 would save 21 oracle calls, a difference within the confidence interval. We keep 0.96 for its precision against the reference (0.995 against 0.980) and its F1 against the answer key (0.849 against 0.840).
 
-- The course asks for at least three operating points and the one we would ship.
-- The knee of the curve is at about 0.96: up to there each +0.01 of f1_ref costs 8–22 oracle calls, beyond it 100–250.
-- Proposed: report 0.90 / 0.96 / 0.99 and ship 0.96. The alternative is to ship 0.95 (21 fewer calls; the difference is within the confidence interval).
-- Confirm the three operating points and the default before packaging the dev runs. Keep the same Q1 thresholds for eval.
+The three runs on dev (8 Dec), as the course checker reads them:
+
+| Point | Plan / run id | Thresholds (θ_low / θ_high) | Oracle calls | f1_ref (P / R) | F1 vs answer key | Cost |
+|---|---|---|---|---|---|---|
+| 0.90 | `o1-90` / `g00-dev-q1-o1-90` | −12.370856 / 3.002084 | 57 (5.7%) | 0.900 (0.957 / 0.849) | 0.820 | $0.0046 |
+| **0.96 (shipped)** | `o1-96` / `g00-dev-q1-o1-96` | −18.720532 / 10.692574 | 168 (16.8%) | 0.961 (0.995 / 0.929) | 0.849 | $0.0141 |
+| 0.99 | `o1-99` / `g00-dev-q1-o1-99` | −21.045546 / 14.318511 | 629 (62.9%) | 0.990 (1.000 / 0.981) | 0.858 | $0.0521 |
+| reference | `ref` / `g00-dev-q1-ref` | – | 1,000 (100%) | 1 | 0.859 | $0.0818 |
+
+- **Calibration reproduced.** The three runs reproduce the calibration exactly: the same oracle calls and the same f1_ref. The checker reports 0 errors.
+- **Cost.**
+  - Every proxy and oracle request was a cache hit of the calibration and of the reference run, so the runs cost nothing.
+  - The cost column is the checker's accounting of the calls at list price: a saving of 94%, 83% and 36% against the reference.
+  - The wall times in the checker output measure only cache hits.
+- **Thresholds fixed.** The same values run once on eval, after the eval reference of Q1 exists.
+- **Placeholders.** The run files use the placeholder group id `g00` and Oxigraph 0.5.13 (see the main README). Re-exporting them under the real id is free from the cache.
 
 ## Results on dev (Q1, 24 Nov)
 
