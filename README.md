@@ -48,8 +48,7 @@ The course's M2 is the **reference system**: reference plans, the evaluation-ord
 - **O1:** three operating points on dev.
 
 **What is left needs no model, no API key and no gateway cache.** Anyone with git, Python and the course checker can do it.
-1. **Fill the two `[to be completed]` lines** in the division of work of `docs/m2-note.md`.
-2. **Group id**, only if the course gives one before the submission. The checker accepts only `g` followed by two digits, such as `g07`:
+1. **Group id**, only if the course gives one before the submission. The checker accepts only `g` followed by two digits, such as `g07`:
    ```bash
    export SEMOPS_CHECKER_PATH=/absolute/path/to/semops_check.py
    python tools/set_group_id.py --to g07 --dry-run
@@ -57,14 +56,14 @@ The course's M2 is the **reference system**: reference plans, the evaluation-ord
    ```
    - The script renames the run files, their ids and references, the own-query key folders and the default in `semops/config.py`, then rewrites `results.csv`. Every metric stays identical (tested).
    - Afterwards, update the group id lines in `docs/m2-note.md` by hand and commit everything.
-3. **Merge into `main` and tag it**, once the group agrees:
+2. **Tag the submitted version**, once the group agrees. `main` already contains `m2-integration` (fast-forward, 9 December). If more commits land on `m2-integration`, bring `main` up to date first:
    ```bash
    git switch main && git pull
-   git merge --no-ff m2-integration -m "M2: reference system"
+   git merge --ff-only origin/m2-integration
    git tag -a m2 -m "M2 submission"
-   git push origin main --tags
+   git push origin main m2
    ```
-4. **Submit** through the channel the TA or Moodle names. If they want a file, export `docs/m2-note.md` to PDF.
+3. **Submit** through the channel the TA or Moodle names. If they want a file, export `docs/m2-note.md` to PDF.
 
 **Only these tasks need the gateway cache, which is on Laszlo's machine until the B2 group cache is set up.** Without the cache they would cost new model calls.
 - Re-running a model query that is already done.

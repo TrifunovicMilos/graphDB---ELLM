@@ -8,9 +8,11 @@ All numbers below come from the run files in `runs/games/dev/`, scored by the co
 - **Prompt version:** v1, frozen: τ = label + English Wikipedia lead, cut at 1,200 characters; instructions F0, C0, M0 and J5.
 - **Group id:** the placeholder `g00`, pending the real id (see Open issues).
 
-## 1. Reference plans
+## 1. Engine binding and reference plans
 
-Each common query is implemented with the shape that issues **one model call per distinct binding**: a sub-select that fixes the inputs, followed by the FILTER or BIND that calls the semantic function. The call counts in the gateway log confirm the shape for every query:
+**Binding.** The four operators are SPARQL functions (`ex:sem_filter`, `ex:sem_classify`, `ex:sem_map`, `ex:sem_join`) bound to Python through pyoxigraph's `custom_functions`. τ is stored in the graph as `ex:tau`: the query passes it to the function together with ℓ, for example `FILTER(ex:sem_filter(?tau, "the game is a platformer"))`, and the function sends the request to the gateway.
+
+**Reference plans.** Each common query is implemented with the shape that issues **one model call per distinct binding**: a sub-select that fixes the inputs, followed by the FILTER or BIND that calls the semantic function. The call counts in the gateway log confirm the shape for every query:
 
 | Query | Calls on dev |
 |---|---|
@@ -83,16 +85,20 @@ Most false positives are therefore missing genre statements in Wikidata. Counted
 
 ## 5. Our six queries
 
-The keys run over the hidden statements, with the `(wdt:P279|wdt:P361)*` expansion where it applies. Positive rates and leakage checks are measured on eval. The keyword baseline shows how far the leak terms alone find the positives in τ. Details: `own_queries/summary.md`.
+The answer-key query of each type is `own_queries/<type>/key.rq`. It runs over the hidden statements, with the `(wdt:P279|wdt:P361)*` expansion where it applies. Positive rates and leakage checks are measured on eval:
+- **Leakage, 20 positives:** 20 random eval positives per query (seed 42) are listed with their text in `own_queries/<type>/leakage_eval.md`. The column counts those whose text contains a leak term; for Q4, the name of one of the game's true labels.
+- **Keyword baseline:** how far the leak terms alone find the positives in τ, over all the positives.
 
-| Type | Question (ℓ) | Key dev / eval | Positive rate (eval) | Keyword baseline on τ (R / P) |
-|---|---|---|---|---|
-| Q1 | sports games, motorsport included | 130 / 457 | 11.4% | 0.30 / 0.91 |
-| Q2 | set in a post-apocalyptic world | 18 / 58 | 1.4% | 0.26 / 0.39 |
-| Q3 | the Q1 filter on games with a Nintendo platform | 60 / 171 | 11.5% of 1,486 | 0.30 / 0.93 |
-| Q4 | gameplay family among six labels | 518 / 2,052 inputs | 1,887 single-label | – |
-| Q6 | the game and the series share a genre | 224 / 297 pairs | 5.9% of pairs | the game's text names the shared genre in 56% of true pairs |
-| Q8 | the Q1 filter per decade | 130 / 457 | tens per decade | as Q1 |
+Details: `own_queries/summary.md`.
+
+| Type | Operator | Question (ℓ) | Key dev / eval | Positive rate (eval) | Leakage, 20 positives | Keyword baseline on τ (R / P) |
+|---|---|---|---|---|---|---|
+| Q1 | sem_filter | sports games, motorsport included | 130 / 457 | 11.4% | 8 of 20 | 0.30 / 0.91 |
+| Q2 | sem_filter | set in a post-apocalyptic world | 18 / 58 | 1.4% | 6 of 20 | 0.26 / 0.39 |
+| Q3 | sem_filter after a structural restriction | the Q1 filter on games with a Nintendo platform | 60 / 171 | 11.5% of 1,486 | 6 of 20 | 0.30 / 0.93 |
+| Q4 | sem_classify | gameplay family among six labels | 518 / 2,052 inputs | 1,887 single-label | 13 of 20 name a true label | – |
+| Q6 | sem_join | the game and the series share a genre | 224 / 297 pairs | 5.9% of pairs | measured on all 297 true pairs: the game's text names the shared genre in 56% | – |
+| Q8 | sem_filter, then a count per decade | the Q1 filter per decade | 130 / 457 | tens per decade | 8 of 20, as Q1 | as Q1 |
 
 The six labels of Q4 are sports, strategy, simulation, shooter, fighting and role-playing.
 
@@ -101,7 +107,7 @@ The six labels of Q4 are sports, strategy, simulation, shooter, fighting and rol
 - The parkour and dance subtrees are left out.
 - Q6 matches genres directly, because through the hierarchy the broad "action game" decided most pairs.
 
-The Q6 leakage figure is reported openly. The query is still decided by the statements of both sides.
+The leakage figures are reported openly. Q4 is the most exposed: 13 of the 20 texts name a true label, so part of the classification can be decided on words. Q6 is still decided by the statements of both sides.
 
 ## 6. Optimization (ahead of M3)
 
@@ -124,6 +130,7 @@ The Q6 leakage figure is reported openly. The query is still decided by the stat
 - **Group id.** The tutor indicated the group name. The course checker, however, accepts only `g` followed by two digits, and rejects any other id in run files and keys. We keep `g00` until this is settled. `tools/set_group_id.py` relabels every run file and key to the assigned id without any model call, and every metric stays identical.
 - **Oxigraph version.** Every run was recorded with 0.5.13. The pin in `requirements.txt` now follows our evidence (0.5.13), while the course ran the data with 0.5.11.
 - **Shared cache.** The group cache on B2 is being set up, so that every member can re-run the references at no cost.
+- **Prompt template, a question for the TA.** Our input is `Criterion: <ℓ>`, a blank line, then `Item: <τ>` (`semops/prompts.py`), while the binding code in the slides uses `Input:`. ℓ goes in verbatim. Is our template acceptable? Changing it now would mean prompt v2: a new cache, new reference runs and a new calibration.
 
 **Next steps (M3).**
 - The eval references, about 1.7 USD.
@@ -131,9 +138,3 @@ The Q6 leakage figure is reported openly. The query is still decided by the stat
 - The own-query runs.
 - Materialization with provenance.
 - Q7, as a bonus.
-
-**Division of work for M2.**
-- Luca Dusi: the six own queries, the evaluation-order study (shapes, script, stub results), the Q3 replay and the work split.
-- Laszlo Kosa: the dev reference runs, the order study through the gateway, the O1 operating points, the Q1 and Q5 analyses.
-- Milos Trifunovic: [to be completed].
-- Edoardo Zanella: [to be completed].
