@@ -1,9 +1,13 @@
 {
-  "type": "Q6",
-  "question": "Do the game and the series share a genre?",
-  "operator": "sem_join of the q6 sets (50 games x 100 series)",
-  "language_expression": "the game and the series share a genre",
-  "hidden_property": "P136",
-  "leak_terms": [],
-  "notes": "A relation decided by the statements of both sides: the same genre item is a hidden statement of the game (P136) and a visible statement of the series (P136). Decision after the hand check: no hierarchy expansion, as in the common Q6. With the expansion, a game counted whenever its genre reached any genre of the series, and the broad 'action game' decided most pairs (115 of 515 on eval): Dead or Alive 5 'shared a genre' with bit Generations, a set of minimalist Game Boy Advance games. Text check: in 83% of the dev pairs and 56% of the eval pairs the game's text names one of the series' genres, so part of the join can be decided on words. Ground-truth incompleteness: 24 dev series and 11 eval series have no genre statement, so all their pairs are negative in the key even when the game shares a genre in reality."
+  "enabled": true,
+  "query_id": "g06-Q8",
+  "domain": "games",
+  "query_type": "Q8",
+  "question": "How many sports games, racing games included, came out in each decade?",
+  "language_expression": "the game is a sports video game (racing games count as sports games)",
+  "grouping_query": "SELECT DISTINCT ?entity ?group WHERE { ?entity ex:inSet ex:set-main ; ex:firstYear ?y . BIND(xsd:integer(FLOOR(?y / 10) * 10) AS ?group) }",
+  "ground_truth_query": "SELECT DISTINCT ?entity ?group WHERE { ?entity ex:inSet ex:set-main ; ex:firstYear ?y ; wdt:P136 ?g . ?g (wdt:P279|wdt:P361)* wd:Q868217 . FILTER NOT EXISTS { VALUES ?x { wd:Q99015944 wd:Q2187138 } ?g (wdt:P279|wdt:P361)* ?x } BIND(xsd:integer(FLOOR(?y / 10) * 10) AS ?group) }",
+  "ground_truth_properties": ["P136"],
+  "hidden_properties": ["P136"]
 }
+
