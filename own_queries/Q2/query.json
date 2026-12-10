@@ -1,15 +1,13 @@
 {
-  "type": "Q2",
+  "enabled": true,
+  "query_id": "g06-Q2",
+  "domain": "games",
+  "query_type": "Q2",
   "question": "Which games are set in a post-apocalyptic world?",
-  "operator": "sem_filter over the main set",
   "language_expression": "the game is set in a post-apocalyptic world",
-  "hidden_property": "P136",
-  "expands": "Q115101598",
-  "leak_terms": [
-    "post-apocalyptic",
-    "post-apocalypse",
-    "apocalyptic",
-    "apocalypse"
-  ],
-  "notes": "Rare value of the hidden genre (P136): post-apocalyptic video game (Q115101598). It has no subclass in the slice, so the expanded key equals the direct one. A setting rather than a gameplay genre: the text usually describes the world (after a war, a pandemic, a disaster) instead of naming it."
+  "ground_truth_query": "SELECT DISTINCT ?entity WHERE { ?entity ex:inSet ex:set-main ; wdt:P136/(wdt:P279|wdt:P361)* wd:Q115101598 . }",
+  "direct_query": "SELECT DISTINCT ?entity WHERE { ?entity ex:inSet ex:set-main ; wdt:P136 wd:Q115101598 . }",
+  "ground_truth_properties": ["P136"],
+  "hidden_properties": ["P136"]
 }
+
