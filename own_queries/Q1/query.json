@@ -1,13 +1,17 @@
 {
-  "enabled": true,
-  "query_id": "g06-Q1",
-  "domain": "games",
-  "query_type": "Q1",
-  "question": "Which games are sports games, racing games included?",
-  "language_expression": "the game is a sports video game (racing games count as sports games)",
-  "ground_truth_query": "SELECT DISTINCT ?entity WHERE { ?entity ex:inSet ex:set-main ; wdt:P136 ?g . ?g (wdt:P279|wdt:P361)* wd:Q868217 . FILTER NOT EXISTS { VALUES ?x { wd:Q99015944 wd:Q2187138 } ?g (wdt:P279|wdt:P361)* ?x } }",
-  "direct_query": "SELECT DISTINCT ?entity WHERE { ?entity ex:inSet ex:set-main ; wdt:P136 wd:Q868217 . }",
-  "ground_truth_properties": ["P136"],
-  "hidden_properties": ["P136"]
+  "type": "Q1",
+  "question": "Which games are sports games, motorsport included?",
+  "operator": "sem_filter over the main set",
+  "language_expression": "the game is a sports video game, motorsport included",
+  "hidden_property": "P136",
+  "expands": "Q868217",
+  "leak_terms": [
+    "sports",
+    "sport",
+    "motorsport",
+    "motorsports",
+    "motor sport",
+    "motor sports"
+  ],
+  "notes": "Frequent value of the hidden genre (P136): sports video game (Q868217), with its subclasses. Wikidata makes racing video game (Q860750) a subclass of sports video game, so racing games are in the key (56 of the 131 dev positives, 192 of the 466 eval). We keep them, as the course's construction of the key does, and the criterion says so ('motorsport included'), so that a model is not left to guess whether a racing game counts. The texts say 'racing', not 'motorsport'. Hand check of the expansion (eval): besides racing (180), the key enters through 38 sports subgenres, from association football (48) to darts (1). Decision after the hand check: the subtrees of parkour video game (Q99015944) and dance video game (Q2187138) are left out of the key, because Mirror's Edge, Motorslice and the Just Dance games are not sports games in any common sense (9 eval games, 1 dev); hunting (3) and fishing (2) video games stay, as field sports."
 }
-
