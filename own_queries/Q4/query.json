@@ -1,17 +1,14 @@
 {
-  "type": "Q4",
+  "enabled": true,
+  "query_id": "g06-Q4",
+  "domain": "games",
+  "query_type": "Q4",
   "question": "Which kind of gameplay describes the game best?",
-  "operator": "sem_classify over the main set, 6 labels",
   "language_expression": "the kind of gameplay that describes the game best",
-  "hidden_property": "P136",
-  "labels": {
-    "Q868217": "sports video game",
-    "Q472055": "strategy video game",
-    "Q1610017": "simulation video game",
-    "Q4282636": "shooter game",
-    "Q846224": "fighting game",
-    "Q744038": "role-playing video game"
-  },
-  "leak_terms": [],
-  "notes": "Six broad gameplay families. A label is true when the hidden genre reaches it through subclass of / part of (the hierarchy expansion), so a football game is a sports game and a first-person shooter a shooter game. Racing games fall under sports, as in Q1. A game can have several true labels (multi-label key, hence the hit rate). The common Q4 classifies the direct genres over a different label set. A run must answer with the label items, as in the key, and pass this label set to sem_classify (the common one uses config.LABELS). Hand check of the expansion (eval): fighting game includes beat 'em up (48) and hack and slash (38); strategy video game includes roguelikes and roguelites (24, also role-playing) and turn-based Japanese role-playing games (6, also role-playing); simulation video game includes dating sims (10), pinball (7) and bishōjo games (4). We keep them as Wikidata classifies them. Most of these games carry two labels, which the hit rate accepts; the single-label ones (hack and slash, pinball) are the errors to look at first. As in Q1, the parkour and dance subtrees do not count for the sports label."
+  "labels": ["sports video game", "strategy video game", "simulation video game", "shooter game", "fighting game", "role-playing video game"],
+  "label_ids": {"sports video game": "Q868217", "strategy video game": "Q472055", "simulation video game": "Q1610017", "shooter game": "Q4282636", "fighting game": "Q846224", "role-playing video game": "Q744038"},
+  "ground_truth_query": "SELECT DISTINCT ?entity ?label WHERE { VALUES (?label ?cls) { (\"sports video game\" wd:Q868217) (\"strategy video game\" wd:Q472055) (\"simulation video game\" wd:Q1610017) (\"shooter game\" wd:Q4282636) (\"fighting game\" wd:Q846224) (\"role-playing video game\" wd:Q744038) } ?entity ex:inSet ex:set-main ; wdt:P136 ?g . ?g (wdt:P279|wdt:P361)* ?cls . FILTER(?cls != wd:Q868217 || NOT EXISTS { VALUES ?x { wd:Q99015944 wd:Q2187138 } ?g (wdt:P279|wdt:P361)* ?x }) }",
+  "ground_truth_properties": ["P136"],
+  "hidden_properties": ["P136"]
 }
+
