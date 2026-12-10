@@ -39,6 +39,17 @@ Everything is measured: quality against the official solutions, cost in model ca
 
 The course's M2 is the **reference system**: reference plans, the evaluation-order study, the common queries on the development set, and our six queries. The slides give no document format; the evidence is this repository. The summary for the TA is [`docs/m2-note.md`](docs/m2-note.md).
 
+**Where to look (M2).** Everything is in this repository, tag `m2`.
+
+| M2 item | Where |
+|---|---|
+| Summary for the TA, with all numbers | [`docs/m2-note.md`](docs/m2-note.md) |
+| Our six queries (the course specifications) | [`own_queries/submission/`](own_queries/submission/) (`g06-Q1` ... `g06-Q8`); positive rates and leakage: [`own_queries/summary.md`](own_queries/summary.md) |
+| Reference plans (one call per distinct binding) | [`query/`](query/) (`q1.rq`, `q3_struttura_prima.rq`, ...), run through [`run.py`](run.py) |
+| Evaluation-order study (Q1 in 5 shapes, Q3 in 4) | [`order_study/`](order_study/README.md) and [`docs/report/order-study.md`](docs/report/order-study.md) |
+| Results on the development set | [`results.csv`](results.csv) (course checker, 11 runs, 0 errors) and the run files in [`runs/games/dev/`](runs/games/dev/) |
+| How to reproduce | [`docs/reproduce.md`](docs/reproduce.md) |
+
 **Done.** Checker on the whole repository: 11 run files, 0 errors. The 7 warnings only say that eval runs are missing, which is M3 work.
 - **Reference plans:** one call per distinct binding, verified in the gateway log.
 - **Dev reference runs of every common query:** Q1–Q6 and Q8, Q3 in both orders, with `results.csv`.
