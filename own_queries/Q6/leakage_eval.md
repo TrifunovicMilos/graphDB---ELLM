@@ -1,4 +1,4 @@
-# Leakage check, Q6: Do the game and the series share a genre?
+# Leakage check, Q6: Which pairs of a game and a series share a genre?
 
 Evaluation set, tau A (the frozen text), 20 random positives (seed 42). Read each text: if it states the answer, the query measures string matching. Leak terms: none.
 

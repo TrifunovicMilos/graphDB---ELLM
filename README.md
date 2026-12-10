@@ -3,7 +3,7 @@
 Team project for the course *Graph Databases* 2026/2027. Group: **LLME**.
 Domain: video games with series. Engine: **Oxigraph** (`pyoxigraph`). Every model call goes through the course **LLM gateway**.
 
-[M1 design note](docs/m1-design-note.md) · [M2 note](docs/m2-note.md) · [Reproduction guide](docs/reproduce.md) · [O1 calibration](o1_cascade/README.md) · [Work split for M2](docs/work-split.md)
+[M1 design note](docs/m1-design-note.md) · [M2 note](docs/m2-note.md) · [Reproduction guide](docs/reproduce.md) · [O1 calibration](o1_cascade/README.md) · [Own queries, as submitted](own_queries/submission/)
 
 ## Overview
 
@@ -32,8 +32,8 @@ Everything is measured: quality against the official solutions, cost in model ca
 | Q8 count per decade | done, replays a Q1 run |
 | Run files (`semops-run/1`) | written by `run.py --write-run`; `--ship` marks the run the leaderboard uses |
 | Evaluation-order study (M2) | done: Q1 in 5 shapes, Q3 in 4, with the stub and through the gateway (counts from the log): [`order_study/`](order_study/README.md), [`docs/report/order-study.md`](docs/report/order-study.md) |
-| Own queries (M2) | done: six queries with keys, positive rates and leakage checks: [`own_queries/summary.md`](own_queries/summary.md) |
-| O1 cascade | calibrated on Q1 dev; three operating points run on dev, 0.96 shipped: [`o1_cascade/`](o1_cascade/README.md) |
+| Own queries (M2) | done: the six course specifications in [`own_queries/submission/`](own_queries/submission/), validated with the course's Query Pool Generator, with keys, positive rates and leakage checks: [`own_queries/summary.md`](own_queries/summary.md) |
+| O1 cascade | calibrated on Q1 dev; three operating points run on dev, 0.96 chosen: [`o1_cascade/`](o1_cascade/README.md) |
 
 ## M2 (10 December): status and handover
 
@@ -43,7 +43,7 @@ The course's M2 is the **reference system**: reference plans, the evaluation-ord
 - **Reference plans:** one call per distinct binding, verified in the gateway log.
 - **Dev reference runs of every common query:** Q1–Q6 and Q8, Q3 in both orders, with `results.csv`.
 - **Evaluation-order study:** run with the stub and through the gateway.
-- **Six own queries:** keys, positive rates and leakage checks.
+- **Six own queries:** the course specifications in `own_queries/submission/` (for the own queries, the course manual asks for these files only), with keys, positive rates and leakage checks.
 - **Analyses:** the Q1 error analysis ([`analysis/q1-errors.md`](analysis/q1-errors.md)) and the Q5 resolver v2 ([`analysis/q5-matching.md`](analysis/q5-matching.md)).
 - **O1:** three operating points on dev.
 
@@ -54,14 +54,14 @@ The course's M2 is the **reference system**: reference plans, the evaluation-ord
    python tools/set_group_id.py --to gNN --dry-run
    python tools/set_group_id.py --to gNN --check
    ```
-2. **Tag the submitted version**, once the group agrees. `main` already contains `m2-integration` (fast-forward, 9 December). If more commits land on `m2-integration`, bring `main` up to date first:
+2. **Tag the submitted version**, once the group agrees. The `m2` tag of 9 December predates the own-query specifications, so it moves to the final commit of `main`:
    ```bash
    git switch main && git pull
-   git merge --ff-only origin/m2-integration
-   git tag -a m2 -m "M2 submission"
-   git push origin main m2
+   git tag -f -a m2 -m "M2 submission"
+   git push -f origin m2
    ```
-3. **Submit** through the channel the TA or Moodle names. If they want a file, export `docs/m2-note.md` to PDF.
+   Everyone else then runs `git fetch --tags --force`.
+3. **Submit** through the channel the TA or Moodle names: for the own queries, the six files in `own_queries/submission/`; if they want a file for the rest, export `docs/m2-note.md` to PDF.
 
 **Only these tasks need the gateway cache, which is on Laszlo's machine until the B2 group cache is set up.** Without the cache they would cost new model calls.
 - Re-running a model query that is already done.
@@ -96,7 +96,7 @@ What the model sees was chosen with two experiments on the development set (3B m
 ```
 .
 ├── README.md
-├── requirements.txt     pinned versions (pyoxigraph 0.5.11)
+├── requirements.txt     pinned versions (pyoxigraph 0.5.13)
 ├── prices.json          our price list (every model used must be listed, even at price 0)
 ├── run.py               the program to launch
 ├── semops/
@@ -114,8 +114,10 @@ What the model sees was chosen with two experiments on the development set (3B m
 ├── tau_experiments/     how τ and the instructions were chosen: scripts, results.csv, logs, README
 ├── o1_cascade/          O1 cascade: calibration script, curve and operating points, README
 ├── order_study/         evaluation-order study (M2): query shapes of Q1 and Q3, script, results
-├── own_queries/         our six queries (M2): definitions, key builder, self-test, leakage checks
-├── docs/                M1 design note, reproduction guide
+├── own_queries/         our six queries (M2): submission/ (the course specifications we hand in), definitions, key builder, self-test, leakage checks
+├── analysis/            Q1 error analysis, Q5 matching (resolver v2)
+├── docs/                M1 design note, M2 note, reproduction guide, order-study write-up, work split (internal)
+├── tools/               set_group_id.py: relabel the group id everywhere
 ├── runs/                official run files (committed)
 ├── keys/                answer keys of our own queries (committed; built by own_queries/build_keys.py)
 └── data/games/          NOT committed: course data package (dev/, eval/)
@@ -199,7 +201,7 @@ Notes:
 - **Seed.** The slides ask for temperature 0 and a fixed seed, but the gateway (docs and code in `~/llm-gateway`) has no seed parameter. Say so in the threats to validity, with the variance of deliberate repeated runs (none yet).
 - **Response cache in the submission.** The checklist asks for reproduction from a clean clone "with the cache shipped, and no API key". The cache lives in the gateway (SQLite, optionally shared through B2): decide how to export it with the repository before the final submission.
 - **Run node.** The slides pass a run node (model, instructions, cache namespace in the graph) as the third argument of every `sem:` function. We pass them from Python, which is fine for the queries. The materialization (criterion F, M3) still needs a `prov:Activity` per run for the derived edges.
-- Group name: the repository says ELLM; this README, the cache namespace and the price list say LLME. Pick one for the report.
+- **Group name: resolved.** The course lists the group as LLME (`g6 - LLME`), as do this README, the cache namespace and the price list; only the GitHub repository name says ELLM.
 - P178 (developer) in τ: allowed by the property catalogue but it is the Q5 solution; not used for now.
 - Q6: with the J5 instructions the 3B model reaches F1 0.74 on 10 dev games (it was 0.14); the wrong pairs left share a publisher with the game. Next: blocking (O2) or the cascade's oracle.
 - How cache hits count in the official costs: the checker records `cache_hit` for each call.

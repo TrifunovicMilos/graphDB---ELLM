@@ -1,6 +1,6 @@
 {
   "type": "Q6",
-  "question": "Do the game and the series share a genre?",
+  "question": "Which pairs of a game and a series share a genre?",
   "operator": "sem_join of the q6 sets (50 games x 100 series)",
   "language_expression": "the game and the series share a genre",
   "hidden_property": "P136",

@@ -20,6 +20,20 @@ Design them on dev; report the positive rate and the leakage check on eval. A qu
 
 Hidden properties of the games domain: P136 genre, P179 part of the series, P155 follows, P156 followed by, P8345 media franchise (on games); P527 has part(s) (on series). `data/games/<set>/property_catalog.csv` lists the frequent values of every property, the hidden ones included, and `hierarchy.csv` the subclass / part-of closure.
 
+## What we submit: `submission/`
+
+For the own queries, M2 asks for one JSON specification per query in the course format, and nothing else (Query Pool Generator, student manual of 30 November; schema "own query submission v1"). Ours are `submission/g06-Q1.json` … `g06-Q8.json`. The instructors build the pool graphs from them: the course tool merges `graph.nt` and `hidden.nt`, then hides only the properties listed in `hidden_properties`, so everything else that is hidden in the release becomes visible again. That is why our Q6 also hides P179, P527 and P8345: they would show which game belongs to which series. P136 is hidden on every entity, the series included.
+
+Check them with the course tool (Python 3.11+, from its folder):
+```bash
+./pool.sh validate /path/to/own_queries/submission
+./pool.sh stats /path/to/own_queries/submission /path/to/data/games/dev
+./pool.sh stats /path/to/own_queries/submission /path/to/data/games/eval
+```
+On 10 December: six valid specifications, no warnings on dev and eval, the same answers as `keys/`, and a Q3 restriction that keeps 37% of the main set (the tool requires 10–40%).
+
+The folder holds the six specifications only: the tool reads every `.json` of the folder it is given, and our `query.json` files are not in the course format. The two must stay in step: the question and ℓ of `query.json` equal those of the specification, and `key.rq` returns the rows of its `ground_truth_query`.
+
 ## How to write one
 
 1. Copy the folder of the same type from `selftest/` (each one rebuilds the key of the common query of that type) to `own_queries/<type>/`, for example `own_queries/Q2/`.
@@ -48,7 +62,7 @@ Hidden properties of the games domain: P136 genre, P179 part of the series, P155
    - `keys/games/<set>/<group>-<type>/key.json` for dev and eval, the layout the checker reads;
    - `own_queries/summary.md`, with the key sizes, the positive rate on eval and a keyword baseline on τ (how far the leak terms alone find the answer);
    - `own_queries/<type>/leakage_eval.md`, with the τ of 20 random eval positives to read by hand.
-5. Commit `own_queries/<type>/`, `keys/` and `summary.md`.
+5. Write or update the course specification in `submission/` (same question, ℓ and answer key), check it with the course tool, then commit `own_queries/`, `keys/` and `summary.md`.
 
 `python own_queries/build_keys.py --selftest` rebuilds the six common keys from `selftest/` and compares them with `gt/`. All PASS on dev and eval, and the checker accepts every key file.
 

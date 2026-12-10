@@ -1,8 +1,8 @@
 {
   "type": "Q3",
-  "question": "Which sports games, motorsport included, came out on a platform made by Nintendo?",
+  "question": "Among games released on a platform made by Nintendo, which are sports games, racing games included?",
   "operator": "structural restriction, then sem_filter with the criterion of Q1",
-  "language_expression": "the game is a sports video game, motorsport included",
+  "language_expression": "the game is a sports video game (racing games count as sports games)",
   "hidden_property": "P136",
   "expands": "Q868217",
   "restriction": "a platform (P400) whose manufacturer (P176) is Nintendo (Q8093): visible statements, two hops",
@@ -12,7 +12,8 @@
     "motorsport",
     "motorsports",
     "motor sport",
-    "motor sports"
+    "motor sports",
+    "racing"
   ],
   "notes": "Built like the common Q3: a free structural pattern first, then the filter of our Q1. A game released on several Nintendo platforms gives several rows (374 dev games in 443 rows), so the shape of the query decides how many calls it makes. The answer key is the Q1 key restricted to these games. The expansion is that of Q1, with the same decisions (racing in; parkour and dance out; see Q1/query.json)."
 }

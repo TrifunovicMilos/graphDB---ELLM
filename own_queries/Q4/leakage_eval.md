@@ -14,35 +14,35 @@ The direct values of P136 through which the positives (eval) enter the key. Deci
 - flight simulation video game: 20
 - city-building game: 17
 - space flight simulation game: 11
-- space trading and combat game: 10
 - dating sim: 10
+- space trading and combat game: 10
+- association football management game: 8
 - combat flight simulator game: 8
 - sim racing: 8
-- association football management game: 8
-- pinball video game: 7
 - construction and management simulation: 7
+- pinball video game: 7
 - biological simulation video game: 6
 - tank simulation game: 6
 - social simulation game: 5
+- bishōjo game: 4
+- government simulation game: 4
 - ship simulation game: 4
 - vehicle simulation game: 4
-- government simulation game: 4
-- bishōjo game: 4
 - bus simulation video game: 3
-- physics game: 3
 - god game: 3
-- space combat simulation game: 3
 - hunting video game: 3
+- physics game: 3
+- space combat simulation game: 3
 - falling-sand game: 2
-- train simulator: 2
 - farm life sim: 2
-- trade simulation game: 1
-- virtual pet video game: 1
-- racing management video game: 1
+- train simulator: 2
 - farming simulation game: 1
 - motorcycle simulation game: 1
+- racing management video game: 1
 - submarine simulator: 1
+- trade simulation game: 1
 - truck simulation video game: 1
+- virtual pet video game: 1
 
 **shooter game**
 
@@ -52,26 +52,26 @@ The direct values of P136 through which the positives (eval) enter the key. Deci
 - shooter game: 36
 - battle royale game: 15
 - bullet hell: 13
-- tactical shooter: 7
-- run and gun: 7
 - fixed shooter: 7
+- run and gun: 7
+- tactical shooter: 7
 - vertically scrolling shooter: 7
-- multidirectional shooter: 6
 - light-gun shooter: 6
+- multidirectional shooter: 6
 - horizontally scrolling shooter: 5
-- rail shooter: 4
 - boomer shooter: 4
 - horde shooter: 4
+- rail shooter: 4
 - hunting video game: 3
-- twin-stick shooter: 2
 - arena shooter: 2
-- shooting gallery game: 2
 - cabal shooter: 2
 - extraction shooter: 2
-- paintball video game: 1
-- massively multiplayer online first-person shooter: 1
-- tube shooter: 1
+- shooting gallery game: 2
+- twin-stick shooter: 2
 - hero shooter: 1
+- massively multiplayer online first-person shooter: 1
+- paintball video game: 1
+- tube shooter: 1
 
 **strategy video game**
 
@@ -84,22 +84,22 @@ The direct values of P136 through which the positives (eval) enter the key. Deci
 - tower defense: 13
 - roguelite: 10
 - grand strategy wargame: 7
-- turn-based tactics: 6
 - turn-based Japanese role-playing game: 6
+- turn-based tactics: 6
 - multiplayer online battle arena: 5
 - 4X: 4
 - chess video game: 4
-- massively multiplayer online real-time strategy game: 3
-- roguelike deck-building game: 3
 - action roguelike: 3
 - artillery game: 3
+- massively multiplayer online real-time strategy game: 3
+- roguelike deck-building game: 3
 - turn-based role-playing game: 3
 - card battle video game: 2
 - computer wargame: 2
-- roguevania: 1
 - deck-building video game: 1
-- time management video game: 1
+- roguevania: 1
 - shogi video game: 1
+- time management video game: 1
 
 **role-playing video game**
 
@@ -112,14 +112,14 @@ The direct values of P136 through which the positives (eval) enter the key. Deci
 - dungeon crawl: 9
 - turn-based Japanese role-playing game: 6
 - Japanese role-playing video game: 4
-- roguelike deck-building game: 3
 - action roguelike: 3
+- roguelike deck-building game: 3
 - turn-based role-playing game: 3
-- side-scrolling role-playing video game: 1
 - MUD: 1
-- social VR: 1
 - hunting action: 1
 - roguevania: 1
+- side-scrolling role-playing video game: 1
+- social VR: 1
 - soulslike: 1
 
 **fighting game**
@@ -153,27 +153,27 @@ The direct values of P136 through which the positives (eval) enter the key. Deci
 - pool video game: 4
 - snowboarding video game: 4
 - hunting video game: 3
-- winter sports video game: 2
-- skateboarding video game: 2
-- wrestling video game: 2
-- skiing video game: 2
-- fishing video game: 2
-- kart racing game: 2
-- extreme sports video game: 2
 - athletics video game: 2
+- extreme sports video game: 2
+- fishing video game: 2
 - horse racing video game: 2
-- off-road racing video game: 1
-- lacrosse video game: 1
+- kart racing game: 2
+- skateboarding video game: 2
+- skiing video game: 2
+- winter sports video game: 2
+- wrestling video game: 2
 - bowling video game: 1
-- surfing video game: 1
-- darts video game: 1
-- martial arts video game: 1
 - cheerleading video game: 1
-- racing management video game: 1
-- water sports video game: 1
+- darts video game: 1
+- lacrosse video game: 1
+- martial arts video game: 1
 - miniature golf video game: 1
+- off-road racing video game: 1
 - paintball video game: 1
 - personal watercraft racing video game: 1
+- racing management video game: 1
+- surfing video game: 1
+- water sports video game: 1
 
 ## 20 positives
 

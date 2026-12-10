@@ -14,7 +14,7 @@ The oracle was chosen on 50 dev games (25 platformers): F1 0.96 for Flash-Lite a
 Decided on 9 December (Part 4), from the calibration on dev (24 Nov; all 14 targets from 0.86 to 0.99 are in `calibration_dev_q1.md`).
 
 - **Reported:** 0.90, 0.96 and 0.99. The course asks for at least three operating points.
-- **Shipped:** 0.96. It is the knee of the curve: up to it each +0.01 of f1_ref costs 8–22 oracle calls, beyond it 100–250.
+- **Chosen:** 0.96, the point to ship on eval (M3). It is the knee of the curve: up to it each +0.01 of f1_ref costs 8–22 oracle calls, beyond it 100–250.
 - 0.95 would save 21 oracle calls, a difference within the confidence interval. We keep 0.96 for its precision against the reference (0.995 against 0.980) and its F1 against the answer key (0.849 against 0.840).
 
 The three runs on dev (8 Dec), as the course checker reads them:
@@ -22,7 +22,7 @@ The three runs on dev (8 Dec), as the course checker reads them:
 | Point | Plan / run id | Thresholds (θ_low / θ_high) | Oracle calls | f1_ref (P / R) | F1 vs answer key | Cost |
 |---|---|---|---|---|---|---|
 | 0.90 | `o1-90` / `g06-dev-q1-o1-90` | −12.370856 / 3.002084 | 57 (5.7%) | 0.900 (0.957 / 0.849) | 0.820 | $0.0046 |
-| **0.96 (shipped)** | `o1-96` / `g06-dev-q1-o1-96` | −18.720532 / 10.692574 | 168 (16.8%) | 0.961 (0.995 / 0.929) | 0.849 | $0.0141 |
+| **0.96 (chosen)** | `o1-96` / `g06-dev-q1-o1-96` | −18.720532 / 10.692574 | 168 (16.8%) | 0.961 (0.995 / 0.929) | 0.849 | $0.0141 |
 | 0.99 | `o1-99` / `g06-dev-q1-o1-99` | −21.045546 / 14.318511 | 629 (62.9%) | 0.990 (1.000 / 0.981) | 0.858 | $0.0521 |
 | reference | `ref` / `g06-dev-q1-ref` | – | 1,000 (100%) | 1 | 0.859 | $0.0818 |
 

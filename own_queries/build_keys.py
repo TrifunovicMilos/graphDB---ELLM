@@ -202,6 +202,13 @@ def validate(path, kind):
     return ["%s: %s" % p for p in problems]
 
 
+def ranked(counter, data, n=None):
+    """Counter items by count, ties by label: most_common() keeps the order of a set, which changes with
+    Python's string hashing from run to run, so the files would reshuffle at every rebuild."""
+    items = sorted(counter.items(), key=lambda vc: (-vc[1], str(data["labels"].get(vc[0], vc[0]))))
+    return items[:n] if n is not None else items
+
+
 def contains(text, phrase):
     return re.search(r"(?<!\w)" + re.escape(phrase.lower()) + r"(?!\w)", text.lower()) is not None
 
@@ -244,7 +251,7 @@ def stats(data, kind, qtype, rows, terms, prop=None, restriction=None, targets=N
         single = sum(1 for e, n in Counter(e for e, _ in rows).items() if n == 1)
         out["rate"] = "%d of %d inputs have a label in L (%d single-label); %s" % (
             len(positives), len(inputs), single,
-            ", ".join("%s %d" % (data["labels"].get(l, l), n) for l, n in per.most_common()))
+            ", ".join("%s %d" % (data["labels"].get(l, l), n) for l, n in ranked(per, data)))
     elif kind == "count":
         per = Counter(g for _, g in rows)
         out["rate"] = "%.1f%% of %d positive; per group: %s" % (
@@ -262,7 +269,7 @@ def stats(data, kind, qtype, rows, terms, prop=None, restriction=None, targets=N
     exp = expansion(data, kind, rows, prop, targets)
     if exp is not None:
         def top(counter, n=8):
-            return ", ".join("%s %d" % (data["labels"].get(v, v), c) for v, c in counter.most_common(n))
+            return ", ".join("%s %d" % (data["labels"].get(v, v), c) for v, c in ranked(counter, data, n))
         out["expansion"] = ("; ".join("%s: %s" % (data["labels"].get(l, l), top(c, 5)) for l, c in sorted(exp.items()))
                             if kind == "classify" else top(exp))
     return out
@@ -290,7 +297,7 @@ def leakage_file(path, data, kind, rows, d, terms):
         for label, counter in groups:
             if label is not None:
                 lines += ["**%s**" % data["labels"].get(label, label), ""]
-            lines += ["- %s: %d" % (data["labels"].get(v, v), c) for v, c in counter.most_common()] + [""]
+            lines += ["- %s: %d" % (data["labels"].get(v, v), c) for v, c in ranked(counter, data)] + [""]
         lines += ["## 20 positives", ""]
     for row in sample:
         q = row[0]

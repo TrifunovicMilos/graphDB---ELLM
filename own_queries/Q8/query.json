@@ -1,8 +1,8 @@
 {
   "type": "Q8",
-  "question": "How many sports games, motorsport included, came out in each decade?",
+  "question": "How many sports games, racing games included, came out in each decade?",
   "operator": "the sem_filter of Q1, then a group-by on the decade of first release",
-  "language_expression": "the game is a sports video game, motorsport included",
+  "language_expression": "the game is a sports video game (racing games count as sports games)",
   "hidden_property": "P136",
   "expands": "Q868217",
   "group": "decade of first release (ex:firstYear)",
@@ -12,7 +12,8 @@
     "motorsport",
     "motorsports",
     "motor sport",
-    "motor sports"
+    "motor sports",
+    "racing"
   ],
   "notes": "Built like the common Q8: a run replays the decisions of our Q1 run (source_run_id) and counts them per decade, with no new model call. Every decade from the 1980s on has tens of positives on eval, so the relative error is meaningful in each. The expansion is that of Q1, with the same decisions (see Q1/query.json)."
 }

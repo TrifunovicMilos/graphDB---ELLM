@@ -1,6 +1,6 @@
-# Leakage check, Q8: How many sports games, motorsport included, came out in each decade?
+# Leakage check, Q8: How many sports games, racing games included, came out in each decade?
 
-Evaluation set, tau A (the frozen text), 20 random positives (seed 42). Read each text: if it states the answer, the query measures string matching. Leak terms: sports, sport, motorsport, motorsports, motor sport, motor sports.
+Evaluation set, tau A (the frozen text), 20 random positives (seed 42). Read each text: if it states the answer, the query measures string matching. Leak terms: sports, sport, motorsport, motorsports, motor sport, motor sports, racing.
 
 ## What the hierarchy expansion brings in
 
@@ -22,31 +22,31 @@ The direct values of P136 through which the positives (eval) enter the key. Deci
 - pool video game: 4
 - snowboarding video game: 4
 - hunting video game: 3
-- winter sports video game: 2
-- horse racing video game: 2
 - athletics video game: 2
-- kart racing game: 2
-- wrestling video game: 2
 - extreme sports video game: 2
 - fishing video game: 2
-- skiing video game: 2
+- horse racing video game: 2
+- kart racing game: 2
 - skateboarding video game: 2
-- surfing video game: 1
+- skiing video game: 2
+- winter sports video game: 2
+- wrestling video game: 2
 - bowling video game: 1
 - cheerleading video game: 1
-- off-road racing video game: 1
-- water sports video game: 1
-- martial arts video game: 1
-- racing management video game: 1
-- lacrosse video game: 1
 - darts video game: 1
-- personal watercraft racing video game: 1
-- paintball video game: 1
+- lacrosse video game: 1
+- martial arts video game: 1
 - miniature golf video game: 1
+- off-road racing video game: 1
+- paintball video game: 1
+- personal watercraft racing video game: 1
+- racing management video game: 1
+- surfing video game: 1
+- water sports video game: 1
 
 ## 20 positives
 
-## Grand Prix Simulator (Q5594928) | 1980
+## Grand Prix Simulator (Q5594928) | 1980 | LEAK TERM: racing
 
 Grand Prix Simulator. Grand Prix Simulator is a racing game developed by The Oliver Twins and published by Codemasters for the ZX Spectrum, Amstrad CPC, Commodore 64, and Atari 8-bit computers. The ZX Spectrum conversion was done by Serge Dosang. The game was endorsed by Ayrton Senna's 1986 Formula One teammate Johnny Dumfries.
 A sequel, Grand Prix Simulator II, was released in 1988 for the same platforms.
@@ -62,7 +62,7 @@ Like the past games in the series, NBA 2K9 simulates the experience of the sport
 Football Manager 2022. Football Manager 2022 is a football management simulation video game and the nineteenth instalment in the Football Manager series developed by Sports Interactive and published by Sega. It was released worldwide for Microsoft Windows and macOS on 8 November 2021. Football Manager 2022 Xbox Edition was released on Xbox Game Pass and Football Manager 2022 Mobile for iOS and Android on the same day.
 The streamlined version of the game titled Football Manager 2022 Touch was released exclusively for Nintendo Switch on 8 November 2021. Players who pre-ordered Football Manager 2022 from select retailers received early access to a beta version of the game on 22 October 2021. Physical copies of Football Manager 2022 did not include discs and instead shipped with Steam activation codes.
 
-## Paris-Dakar Rally (Q7137179) | 2000
+## Paris-Dakar Rally (Q7137179) | 2000 | LEAK TERM: racing
 
 Paris-Dakar Rally. Paris-Dakar Rally is a racing video game developed by Broadsword Interactive and published by Acclaim Entertainment for Microsoft Windows and PlayStation 2. It is based on the real-life Paris Dakar Rally – one of the world's most difficult and dangerous sporting events. Based on the 2000 running of the rally, the game features ten locations (each containing four stages) beginning in Senegal and ending in Wadi Elrayan, Egypt.
 
@@ -90,7 +90,7 @@ It is the first installment of the PGA Tour 2K series, published by 2K. A sequel
 Nicktoons MLB. Nicktoons MLB is a baseball video game released for the Xbox 360, Wii, Nintendo DS, and Nintendo 3DS platforms. The game was developed by High Voltage Software and published by 2K in 2011. It features playable characters from Nickelodeon shows including SpongeBob SquarePants, Invader Zim, The Ren & Stimpy Show, Danny Phantom, Planet Sheen, Avatar: The Last Airbender, Fanboy & Chum Chum, T.U.F.F. Puppy, and The Adventures of Jimmy Neutron, Boy Genius. Two characters only are playable in the 3DS version. One of them is the titular character Jimmy Neutron, and the other is from the Nickelodeon game Monkey Quest. Characters from Rugrats, Rocko's Modern Life, Aaahh!!! Real Monsters, Hey Arnold!, The Angry Beavers, CatDog, El Tigre: The Adventures of Manny Rivera, Back at the Barnyard, and The Mighty B! make cameo appearances in the game's loading screens. In addition to Nickelodeon characters and some fictional baseball teams, the game also features players from real Major League Baseball teams. The game's announcers are Perch Perkins from SpongeBob SquarePants and GIR from Invader Zim.
 The Nintendo 3DS version also has more stadiums and modes. Both console versions allow
 
-## Forza Horizon 6 (Q136148940) | 2020
+## Forza Horizon 6 (Q136148940) | 2020 | LEAK TERM: racing
 
 Forza Horizon 6. Forza Horizon 6 is a 2026 racing game developed by Playground Games and published by Xbox Game Studios. It is the sixth Forza Horizon title, following Forza Horizon 5, and the fourteenth main instalment in the Forza franchise. Set in a fictionalised representation of Japan, it features a stylised version of Tokyo as the game world's main city. It was released for Windows and Xbox Series X/S on 19 May 2026, with a release for PlayStation 5 later in 2026.
 
@@ -122,7 +122,7 @@ The game can be run in full 3D on wireless phones that can handle the graphic up
 
 NBA Live 2003. NBA Live 2003 is the 2002 installment of the NBA Live video games series. The cover features Jason Kidd as a member of the New Jersey Nets. The game was developed by EA Canada and released on October 8, 2002, for the PlayStation, PlayStation 2, Xbox, and GameCube consoles and November 14, 2002, for Microsoft Windows. It was the last NBA Live game to be released on the original PlayStation. The game includes a soundtrack, which is the first video game soundtrack in history to be certified Platinum by the RIAA, selling over 1,300,000 copies worldwide.
 
-## Racing (Q11249204) | 1990
+## Racing (Q11249204) | 1990 | LEAK TERM: racing
 
 Racing. Racing, known in Japan as Simple 1500 Series Vol. 13: The Race, and in Europe as Pro Racer, is a racing video game developed by Tamsoft for the PlayStation. It was originally published by Culture Publishers as part of their Simple 1500 series of budget titles in 1999. It was eventually localised and released by Agetec in North America in 2000, and Midas Interactive Entertainment in Europe in 2003.
 
@@ -136,7 +136,7 @@ The game was released on June 29, 2023, for Nintendo Switch, PlayStation 4, Play
 
 PGA Tour 2K25. PGA Tour 2K25 is a sports video game developed by HB Studios and published by 2K for Microsoft Windows, PlayStation 5 and Xbox Series X/S. It is the sixth installment of the PGA Tour 2K series. It was released on Nintendo Switch 2 on February 6, 2026.
 
-## Porsche Challenge (Q2104578) | 1990
+## Porsche Challenge (Q2104578) | 1990 | LEAK TERM: racing
 
 Porsche Challenge. Porsche Challenge is a 1997 racing video game developed and published by Sony Computer Entertainment for the PlayStation. The player and computer-controlled cars in the game consist of Porsche Boxsters. The game received a mixed critical reception.
 
