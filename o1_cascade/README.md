@@ -11,7 +11,7 @@ The oracle was chosen on 50 dev games (25 platformers): F1 0.96 for Flash-Lite a
 
 ## Decision: report 0.90 / 0.96 / 0.99, ship 0.96
 
-Decided on 9 December (Part 4), from the calibration on dev (24 Nov; all 14 targets from 0.86 to 0.99 are in `calibration_dev_q1.md`).
+Decided on 9 December, from the calibration on dev (24 Nov; all 14 targets from 0.86 to 0.99 are in `calibration_dev_q1.md`).
 
 - **Reported:** 0.90, 0.96 and 0.99. The course asks for at least three operating points.
 - **Chosen:** 0.96, the point to ship on eval (M3). It is the knee of the curve: up to it each +0.01 of f1_ref costs 8–22 oracle calls, beyond it 100–250.

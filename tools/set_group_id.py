@@ -24,7 +24,7 @@ import sys
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 GROUP_RE = re.compile(r"^g\d{2}$")
 # documents whose run ids and key paths follow the files (historical logs and experiments are left alone)
-DOCS = ["README.md", "docs/reproduce.md", "docs/m2-note.md", "docs/m1-design-note.md", "docs/work-split.md",
+DOCS = ["README.md", "docs/reproduce.md", "docs/m2-note.md", "docs/m1-design-note.md",
         "analysis/q1-errors.md", "analysis/q5-matching.md", "o1_cascade/README.md", "o1_cascade/calibration_dev_q1.md",
         "o1_cascade/calibrate.py", "own_queries/summary.md", "order_study/results_dev_gateway.csv",
         "order_study/results_dev_fake.csv", "order_study/results_eval_fake.csv", "tau_experiments/results.csv"]

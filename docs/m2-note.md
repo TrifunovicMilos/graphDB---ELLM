@@ -132,9 +132,7 @@ The leakage figures are reported openly. Q4 and the sports queries are the most 
 **Budget.** 1.13 USD spent on the dev references, out of 150 USD in credits. The O1 runs, the order study and the Q5 re-run were cache hits.
 
 **Open issues.**
-- **Group id: resolved.** The course assigned `g06` on 10 December. `tools/set_group_id.py` relabelled every run file, key folder, experiment log and result table from the earlier placeholder, without any model call; every metric stayed identical. Only the course gateway log (`calls.jsonl`) still lists the earlier runs under the placeholder id.
 - **Oxigraph version.** Every run was recorded with 0.5.13. The pin in `requirements.txt` now follows our evidence (0.5.13), while the course ran the data with 0.5.11.
-- **Shared cache.** The group cache on B2 is being set up, so that every member can re-run the references at no cost.
 - **Prompt template, a question for the TA.** Our input is `Criterion: <ℓ>`, a blank line, then `Item: <τ>` (`semops/prompts.py`), while the binding code in the slides uses `Input:`. ℓ goes in verbatim. Is our template acceptable? Changing it now would mean prompt v2: a new cache, new reference runs and a new calibration.
 
 **Next steps (M3).**

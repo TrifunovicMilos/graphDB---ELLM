@@ -35,7 +35,7 @@ Everything is measured: quality against the official solutions, cost in model ca
 | Own queries (M2) | done: the six course specifications in [`own_queries/submission/`](own_queries/submission/), validated with the course's Query Pool Generator, with keys, positive rates and leakage checks: [`own_queries/summary.md`](own_queries/summary.md) |
 | O1 cascade | calibrated on Q1 dev; three operating points run on dev, 0.96 chosen: [`o1_cascade/`](o1_cascade/README.md) |
 
-## M2 (10 December): status and handover
+## M2 (10 December): status
 
 The course's M2 is the **reference system**: reference plans, the evaluation-order study, the common queries on the development set, and our six queries. The slides give no document format; the evidence is this repository. The summary for the TA is [`docs/m2-note.md`](docs/m2-note.md).
 
@@ -46,37 +46,6 @@ The course's M2 is the **reference system**: reference plans, the evaluation-ord
 - **Six own queries:** the course specifications in `own_queries/submission/` (for the own queries, the course manual asks for these files only), with keys, positive rates and leakage checks.
 - **Analyses:** the Q1 error analysis ([`analysis/q1-errors.md`](analysis/q1-errors.md)) and the Q5 resolver v2 ([`analysis/q5-matching.md`](analysis/q5-matching.md)).
 - **O1:** three operating points on dev.
-
-**What is left needs no model, no API key and no gateway cache.** Anyone with git, Python and the course checker can do it.
-1. **Group id: done.** The course assigned `g06` on 10 December, and `tools/set_group_id.py --to g06 --check` relabelled the run files, their ids and references, the own-query key folders, the experiment logs and result tables and the default in `semops/config.py`, then rewrote `results.csv`. Every metric stayed identical. Should the id ever change again:
-   ```bash
-   export SEMOPS_CHECKER_PATH=/absolute/path/to/semops_check.py
-   python tools/set_group_id.py --to gNN --dry-run
-   python tools/set_group_id.py --to gNN --check
-   ```
-2. **Tag the submitted version**, once the group agrees. The `m2` tag of 9 December predates the own-query specifications, so it moves to the final commit of `main`:
-   ```bash
-   git switch main && git pull
-   git tag -f -a m2 -m "M2 submission"
-   git push -f origin m2
-   ```
-   Everyone else then runs `git fetch --tags --force`.
-3. **Submit** through the channel the TA or Moodle names: for the own queries, the six files in `own_queries/submission/`; if they want a file for the rest, export `docs/m2-note.md` to PDF.
-
-**Only these tasks need the gateway cache, which is on Laszlo's machine until the B2 group cache is set up.** Without the cache they would cost new model calls.
-- Re-running a model query that is already done.
-- A new change of the Q5 matching, because the raw answers are in the cache, not in the run files.
-- The order study through the gateway.
-
-None of them is needed for M2.
-
-**After M2 (M3, 21 December):**
-- the eval references, about 1.7 USD, and O1 on eval with the same thresholds;
-- the runs of our six queries;
-- the materialization with provenance;
-- Q7 (optional);
-- the pool;
-- the B2 group cache, which the final submission must ship.
 
 ## τ and prompts: version v1 (frozen)
 
@@ -116,7 +85,7 @@ What the model sees was chosen with two experiments on the development set (3B m
 ├── order_study/         evaluation-order study (M2): query shapes of Q1 and Q3, script, results
 ├── own_queries/         our six queries (M2): submission/ (the course specifications we hand in), definitions, key builder, self-test, leakage checks
 ├── analysis/            Q1 error analysis, Q5 matching (resolver v2)
-├── docs/                M1 design note, M2 note, reproduction guide, order-study write-up, work split (internal)
+├── docs/                M1 design note, M2 note, reproduction guide, order-study write-up
 ├── tools/               set_group_id.py: relabel the group id everywhere
 ├── runs/                official run files (committed)
 ├── keys/                answer keys of our own queries (committed; built by own_queries/build_keys.py)
@@ -193,15 +162,8 @@ Notes:
 - The run id should be unique per execution (the default adds a timestamp): the log is read by run id.
 - Each query reads its fixed criterion from the `.rq` file; the instructions around it, τ and the model are ours.
 
-## Open points
+## Known limitations
 
-- **Group id: resolved.** The course assigned `g06` on 10 December; every file carries it (see the M2 section). The gateway log keeps the earlier runs under the placeholder id.
-- Confirm the official oracle and the approved cloud budget. The existing Q1 dev reference uses `gemini-3.5-flash-lite`, with its rates recorded in `prices.json`.
-- **Prompt template, to ask the TA.** The slides render `Criterion: <ℓ>\nInput: <τ>`; ours is `Criterion: <ℓ>\n\nItem: <τ>` (`semops/prompts.py`). The criterion goes in verbatim, as required. Changing the template would mean prompt v2: a new cache, new reference runs and a new calibration.
-- **Seed.** The slides ask for temperature 0 and a fixed seed, but the gateway (docs and code in `~/llm-gateway`) has no seed parameter. Say so in the threats to validity, with the variance of deliberate repeated runs (none yet).
-- **Response cache in the submission.** The checklist asks for reproduction from a clean clone "with the cache shipped, and no API key". The cache lives in the gateway (SQLite, optionally shared through B2): decide how to export it with the repository before the final submission.
-- **Run node.** The slides pass a run node (model, instructions, cache namespace in the graph) as the third argument of every `sem:` function. We pass them from Python, which is fine for the queries. The materialization (criterion F, M3) still needs a `prov:Activity` per run for the derived edges.
-- **Group name: resolved.** The course lists the group as LLME (`g6 - LLME`), as do this README, the cache namespace and the price list; only the GitHub repository name says ELLM.
-- P178 (developer) in τ: allowed by the property catalogue but it is the Q5 solution; not used for now.
-- Q6: with the J5 instructions the 3B model reaches F1 0.74 on 10 dev games (it was 0.14); the wrong pairs left share a publisher with the game. Next: blocking (O2) or the cascade's oracle.
-- How cache hits count in the official costs: the checker records `cache_hit` for each call.
+- **No fixed seed.** The slides ask for temperature 0 and a fixed seed. The course gateway has no seed parameter, so every request runs at temperature 0 without one. The variance of repeated runs has not been measured yet.
+- **Response cache.** The cache that answers re-runs lives in the gateway (SQLite) and is not in the repository yet: on another machine, re-running a model query sends new requests. The submission checklist asks for the cache to be shipped with the final submission.
+- **Run node.** The slides pass a run node (model, instructions, cache namespace) as the third argument of every `sem:` function. We pass these values from Python, and the run files record the model and the instructions. Provenance for derived edges (the materialization, M3) is not implemented yet.

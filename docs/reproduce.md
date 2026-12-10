@@ -87,10 +87,3 @@ python run.py Q8 --set dev --source-run "$REF_RUN" \
 ```
 
 Replays copy the models and the prompt version of the Q1 run they reuse, and refuse a sampled Q1 run. For Q6, use `--n` and `--m` for debugging only, and account for 5,000 pairs in the full nested-loop plan.
-
-## 4. Evidence to record for submission
-
-- Capture the prompt version, model names, threshold values, cache namespace, installed versions, price-list ID and run IDs.
-- Keep each run JSON, the checker’s results table (`results.csv`, committed) and the source log records needed for reproduction. Report oracle routing share, new upstream calls, tokens, wall time, cost, agreement with the reference and F1 against the official key.
-- Group ID: done. The committed runs carry the assigned id `g06` (relabelled with `tools/set_group_id.py`; every metric unchanged).
-- Verify clean-clone reproduction on another machine. Final reference runs beyond Q1 dev, eval runs, the chosen operating points, the own-query keys and the assigned pool results are still to be collected.
