@@ -1,0 +1,13 @@
+{
+  "enabled": true,
+  "query_id": "g06-Q3",
+  "domain": "games",
+  "query_type": "Q3",
+  "question": "Among games released on a platform made by Nintendo, which are sports games, racing games included?",
+  "language_expression": "the game is a sports video game (racing games count as sports games)",
+  "restriction_query": "SELECT DISTINCT ?entity WHERE { ?entity ex:inSet ex:set-main ; wdt:P400 ?platform . ?platform wdt:P176 wd:Q8093 . }",
+  "ground_truth_query": "SELECT DISTINCT ?entity WHERE { ?entity ex:inSet ex:set-main ; wdt:P400 ?platform ; wdt:P136 ?g . ?platform wdt:P176 wd:Q8093 . ?g (wdt:P279|wdt:P361)* wd:Q868217 . FILTER NOT EXISTS { VALUES ?x { wd:Q99015944 wd:Q2187138 } ?g (wdt:P279|wdt:P361)* ?x } }",
+  "direct_query": "SELECT DISTINCT ?entity WHERE { ?entity ex:inSet ex:set-main ; wdt:P400 ?platform ; wdt:P136 wd:Q868217 . ?platform wdt:P176 wd:Q8093 . }",
+  "ground_truth_properties": ["P136"],
+  "hidden_properties": ["P136"]
+}

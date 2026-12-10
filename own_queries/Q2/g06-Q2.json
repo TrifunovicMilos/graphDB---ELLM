@@ -1,0 +1,12 @@
+{
+  "enabled": true,
+  "query_id": "g06-Q2",
+  "domain": "games",
+  "query_type": "Q2",
+  "question": "Which games are set in a post-apocalyptic world?",
+  "language_expression": "the game is set in a post-apocalyptic world",
+  "ground_truth_query": "SELECT DISTINCT ?entity WHERE { ?entity ex:inSet ex:set-main ; wdt:P136/(wdt:P279|wdt:P361)* wd:Q115101598 . }",
+  "direct_query": "SELECT DISTINCT ?entity WHERE { ?entity ex:inSet ex:set-main ; wdt:P136 wd:Q115101598 . }",
+  "ground_truth_properties": ["P136"],
+  "hidden_properties": ["P136"]
+}
