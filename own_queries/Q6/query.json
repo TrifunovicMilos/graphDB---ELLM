@@ -1,18 +1,10 @@
 {
-  "enabled": true,
-  "query_id": "g06-Q6",
-  "domain": "games",
-  "query_type": "Q6",
-  "question": "Which pairs of a game and a series share a genre?",
+  "type": "Q6",
+  "question": "Do the game and the series share a genre?",
+  "operator": "sem_join of the q6 sets (50 games x 100 series)",
   "language_expression": "the game and the series share a genre",
-  "ground_truth_query": "SELECT DISTINCT ?left ?right WHERE { ?left ex:inSet ex:set-q6_left ; wdt:P136 ?g . ?right ex:inSet ex:set-q6_right ; wdt:P136 ?g . }",
-  "ground_truth_properties": [
-    "P136"
-  ],
-  "hidden_properties": [
-    "P136",
-    "P179",
-    "P8345",
-    "P527"
-  ]
+  "hidden_property": "P136",
+  "leak_terms": [],
+  "notes": "A relation decided by the statements of both sides: the same genre item is a hidden statement of the game (P136) and a visible statement of the series (P136). Decision after the hand check: no hierarchy expansion, as in the common Q6. With the expansion, a game counted whenever its genre reached any genre of the series, and the broad 'action game' decided most pairs (115 of 515 on eval): Dead or Alive 5 'shared a genre' with bit Generations, a set of minimalist Game Boy Advance games. Text check: in 83% of the dev pairs and 56% of the eval pairs the game's text names one of the series' genres, so part of the join can be decided on words. Ground-truth incompleteness: 24 dev series and 11 eval series have no genre statement, so all their pairs are negative in the key even when the game shares a genre in reality."
 }
+
