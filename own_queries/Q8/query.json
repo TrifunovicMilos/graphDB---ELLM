@@ -12,8 +12,7 @@
     "motorsport",
     "motorsports",
     "motor sport",
-    "motor sports",
-    "racing"
+    "motor sports"
   ],
   "notes": "Built like the common Q8: a run replays the decisions of our Q1 run (source_run_id) and counts them per decade, with no new model call. Every decade from the 1980s on has tens of positives on eval, so the relative error is meaningful in each. The expansion is that of Q1, with the same decisions (see Q1/query.json)."
 }
