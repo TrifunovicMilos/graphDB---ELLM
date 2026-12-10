@@ -1,12 +1,18 @@
 {
-  "enabled": true,
-  "query_id": "g06-Q8",
-  "domain": "games",
-  "query_type": "Q8",
-  "question": "How many sports games, racing games included, came out in each decade?",
-  "language_expression": "the game is a sports video game (racing games count as sports games)",
-  "grouping_query": "SELECT DISTINCT ?entity ?group WHERE { ?entity ex:inSet ex:set-main ; ex:firstYear ?y . BIND(xsd:integer(FLOOR(?y / 10) * 10) AS ?group) }",
-  "ground_truth_query": "SELECT DISTINCT ?entity ?group WHERE { ?entity ex:inSet ex:set-main ; ex:firstYear ?y ; wdt:P136 ?g . ?g (wdt:P279|wdt:P361)* wd:Q868217 . FILTER NOT EXISTS { VALUES ?x { wd:Q99015944 wd:Q2187138 } ?g (wdt:P279|wdt:P361)* ?x } BIND(xsd:integer(FLOOR(?y / 10) * 10) AS ?group) }",
-  "ground_truth_properties": ["P136"],
-  "hidden_properties": ["P136"]
+  "type": "Q8",
+  "question": "How many sports games, motorsport included, came out in each decade?",
+  "operator": "the sem_filter of Q1, then a group-by on the decade of first release",
+  "language_expression": "the game is a sports video game, motorsport included",
+  "hidden_property": "P136",
+  "expands": "Q868217",
+  "group": "decade of first release (ex:firstYear)",
+  "leak_terms": [
+    "sports",
+    "sport",
+    "motorsport",
+    "motorsports",
+    "motor sport",
+    "motor sports"
+  ],
+  "notes": "Built like the common Q8: a run replays the decisions of our Q1 run (source_run_id) and counts them per decade, with no new model call. Every decade from the 1980s on has tens of positives on eval, so the relative error is meaningful in each. The expansion is that of Q1, with the same decisions (see Q1/query.json)."
 }
