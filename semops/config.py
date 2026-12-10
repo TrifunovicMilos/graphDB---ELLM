@@ -5,8 +5,8 @@ setup (for example another gateway log path) without editing the code.
 """
 import os
 
-# group id of the course, "g" + two digits (e.g. "g07"). TODO: replace with the real one.
-GROUP_ID = os.environ.get("SEMOPS_GROUP_ID", "g00")
+# group id assigned by the course (group LLME), "g" + two digits as the checker requires.
+GROUP_ID = os.environ.get("SEMOPS_GROUP_ID", "g06")
 DOMAIN = "games"
 
 # the local LLM gateway (see the gateway README). Start it with `start server`.
@@ -32,7 +32,7 @@ QUERY_KIND = {"Q1": "filter", "Q2": "filter", "Q3": "filter", "Q4": "classify",
 # and query/q3_semantica_prima.rq (semantic filter on all 1,000 main-set games first).
 QUERY_FILES = {"Q1": "query/q1.rq", "Q2": "query/q2.rq", "Q3": "query/q3_struttura_prima.rq",
                "Q4": "query/q4.rq", "Q5": "query/q5.rq", "Q6": "query/q6.rq"}
-# The official Q3 runs are two, both with plan "ref" (as in the course example g00): the structure-first
+# The official Q3 runs are two, both with plan "ref" (as in the course's example run files): the structure-first
 # reference (the file above, run live) and the semantic-first order replayed from a full Q1 run
 # (run.py Q3 --source-run <Q1 run id>, no model calls). The checker compares their answers.
 # The other shapes are for the evaluation-order study only (order_study/), never plan "ref".

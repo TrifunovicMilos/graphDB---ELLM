@@ -1,6 +1,6 @@
 # Q1 error analysis (dev, reference run)
 
-**Run.** `runs/games/dev/Q1/g00-dev-q1-ref.json`: Gemini 3.5 Flash-Lite, prompt v1, ℓ = "the game is a platformer".
+**Run.** `runs/games/dev/Q1/g06-dev-q1-ref.json`: Gemini 3.5 Flash-Lite, prompt v1, ℓ = "the game is a platformer".
 - 212 games accepted, 177 of them in the expanded answer key (200 games).
 - Precision 0.835, recall 0.885, F1 0.859.
 - 35 false positives and 23 false negatives.

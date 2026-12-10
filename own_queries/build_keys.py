@@ -20,7 +20,7 @@ Usage, from the project folder:
     python own_queries/build_keys.py --selftest   # rebuilds the COMMON keys from selftest/ and compares with gt/
 
 Writes keys/games/<set>/<group>-<type>/key.json (the layout the checker reads; the group id comes from
-semops/config.py, so rebuild after setting the real one), own_queries/summary.md, and for every query
+semops/config.py; rebuild if it changes), own_queries/summary.md, and for every query
 own_queries/<type>/leakage_eval.md with the text (tau) of 20 random positives of the evaluation set, to
 read by hand. When SEMOPS_CHECKER_PATH is set, every key.json is validated with the course checker.
 Positive rate and leakage check are reported on the evaluation set; the queries are designed on dev.
@@ -394,7 +394,7 @@ def main():
         print("\nself-test: %s (keys written to %s, not to keys/)" % ("all PASS" if not failures else "%d FAIL" % failures, keys_root))
         sys.exit(1 if failures else 0)
     lines = ["# Own queries: answer keys, positive rates and leakage checks", "",
-             "Group id `%s` (semops/config.py: rebuild after setting the real one). Built by `own_queries/build_keys.py` "
+             "Group id `%s` (from semops/config.py). Built by `own_queries/build_keys.py` "
              "on %s. Keys: `keys/%s/<set>/%s-<type>/key.json`. Positive rate and leakage check on the evaluation set; "
              "the 20 positives to read are in `own_queries/<type>/leakage_eval.md`."
              % (config.GROUP_ID, time.strftime("%Y-%m-%d %H:%M"), config.DOMAIN, config.GROUP_ID), ""]

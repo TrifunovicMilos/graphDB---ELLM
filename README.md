@@ -48,14 +48,12 @@ The course's M2 is the **reference system**: reference plans, the evaluation-ord
 - **O1:** three operating points on dev.
 
 **What is left needs no model, no API key and no gateway cache.** Anyone with git, Python and the course checker can do it.
-1. **Group id**, only if the course gives one before the submission. The checker accepts only `g` followed by two digits, such as `g07`:
+1. **Group id: done.** The course assigned `g06` on 10 December, and `tools/set_group_id.py --to g06 --check` relabelled the run files, their ids and references, the own-query key folders, the experiment logs and result tables and the default in `semops/config.py`, then rewrote `results.csv`. Every metric stayed identical. Should the id ever change again:
    ```bash
    export SEMOPS_CHECKER_PATH=/absolute/path/to/semops_check.py
-   python tools/set_group_id.py --to g07 --dry-run
-   python tools/set_group_id.py --to g07 --check
+   python tools/set_group_id.py --to gNN --dry-run
+   python tools/set_group_id.py --to gNN --check
    ```
-   - The script renames the run files, their ids and references, the own-query key folders and the default in `semops/config.py`, then rewrites `results.csv`. Every metric stays identical (tested).
-   - Afterwards, update the group id lines in `docs/m2-note.md` by hand and commit everything.
 2. **Tag the submitted version**, once the group agrees. `main` already contains `m2-integration` (fast-forward, 9 December). If more commits land on `m2-integration`, bring `main` up to date first:
    ```bash
    git switch main && git pull
@@ -166,10 +164,10 @@ Examples:
 python run.py Q1 --llm fake
 python run.py Q1 --llm gateway --n 20
 python run.py Q6 --llm gateway --n 6 --m 10
-python run.py Q1 --llm gateway --plan ref --write-run --run-id g07-dev-q1-ref
-python run.py Q3 --llm gateway --write-run --run-id g07-dev-q3-structural-first --ship
-python run.py Q3 --source-run g07-dev-q1-ref --write-run --run-id g07-dev-q3-semantic-first
-python run.py Q8 --source-run g07-dev-q1-ref --write-run --run-id g07-dev-q8-ref
+python run.py Q1 --llm gateway --plan ref --write-run --run-id g06-dev-q1-ref
+python run.py Q3 --llm gateway --write-run --run-id g06-dev-q3-structural-first --ship
+python run.py Q3 --source-run g06-dev-q1-ref --write-run --run-id g06-dev-q3-semantic-first
+python run.py Q8 --source-run g06-dev-q1-ref --write-run --run-id g06-dev-q8-ref
 ```
 
 The evaluation against `gt/` is printed automatically when the file exists. Add `| tail -30` to see only the summary.
@@ -195,7 +193,7 @@ Notes:
 
 ## Open points
 
-- **Group id.** Every file uses the placeholder `g00`. The tutor indicated the group name, but the course checker accepts only `g` + two digits (e.g. `g07`) and rejects any other id. Once a valid id is known, run `python tools/set_group_id.py --to gNN --check` (no model, no cache; see the M2 section).
+- **Group id: resolved.** The course assigned `g06` on 10 December; every file carries it (see the M2 section). The gateway log keeps the earlier runs under the placeholder id.
 - Confirm the official oracle and the approved cloud budget. The existing Q1 dev reference uses `gemini-3.5-flash-lite`, with its rates recorded in `prices.json`.
 - **Prompt template, to ask the TA.** The slides render `Criterion: <ℓ>\nInput: <τ>`; ours is `Criterion: <ℓ>\n\nItem: <τ>` (`semops/prompts.py`). The criterion goes in verbatim, as required. Changing the template would mean prompt v2: a new cache, new reference runs and a new calibration.
 - **Seed.** The slides ask for temperature 0 and a fixed seed, but the gateway (docs and code in `~/llm-gateway`) has no seed parameter. Say so in the threats to validity, with the variance of deliberate repeated runs (none yet).

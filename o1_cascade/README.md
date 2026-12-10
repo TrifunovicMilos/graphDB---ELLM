@@ -21,10 +21,10 @@ The three runs on dev (8 Dec), as the course checker reads them:
 
 | Point | Plan / run id | Thresholds (θ_low / θ_high) | Oracle calls | f1_ref (P / R) | F1 vs answer key | Cost |
 |---|---|---|---|---|---|---|
-| 0.90 | `o1-90` / `g00-dev-q1-o1-90` | −12.370856 / 3.002084 | 57 (5.7%) | 0.900 (0.957 / 0.849) | 0.820 | $0.0046 |
-| **0.96 (shipped)** | `o1-96` / `g00-dev-q1-o1-96` | −18.720532 / 10.692574 | 168 (16.8%) | 0.961 (0.995 / 0.929) | 0.849 | $0.0141 |
-| 0.99 | `o1-99` / `g00-dev-q1-o1-99` | −21.045546 / 14.318511 | 629 (62.9%) | 0.990 (1.000 / 0.981) | 0.858 | $0.0521 |
-| reference | `ref` / `g00-dev-q1-ref` | – | 1,000 (100%) | 1 | 0.859 | $0.0818 |
+| 0.90 | `o1-90` / `g06-dev-q1-o1-90` | −12.370856 / 3.002084 | 57 (5.7%) | 0.900 (0.957 / 0.849) | 0.820 | $0.0046 |
+| **0.96 (shipped)** | `o1-96` / `g06-dev-q1-o1-96` | −18.720532 / 10.692574 | 168 (16.8%) | 0.961 (0.995 / 0.929) | 0.849 | $0.0141 |
+| 0.99 | `o1-99` / `g06-dev-q1-o1-99` | −21.045546 / 14.318511 | 629 (62.9%) | 0.990 (1.000 / 0.981) | 0.858 | $0.0521 |
+| reference | `ref` / `g06-dev-q1-ref` | – | 1,000 (100%) | 1 | 0.859 | $0.0818 |
 
 - **Calibration reproduced.** The three runs reproduce the calibration exactly: the same oracle calls and the same f1_ref. The checker reports 0 errors.
 - **Cost.**
@@ -32,11 +32,11 @@ The three runs on dev (8 Dec), as the course checker reads them:
   - The cost column is the checker's accounting of the calls at list price: a saving of 94%, 83% and 36% against the reference.
   - The wall times in the checker output measure only cache hits.
 - **Thresholds fixed.** The same values run once on eval, after the eval reference of Q1 exists.
-- **Placeholders.** The run files use the placeholder group id `g00` and Oxigraph 0.5.13 (see the main README). Re-exporting them under the real id is free from the cache.
+- **Versions.** The run files carry the group id `g06` and were recorded with Oxigraph 0.5.13 (see the main README).
 
 ## Results on dev (Q1, 24 Nov)
 
-**The reference.** Gemini 3.5 Flash-Lite on all 1,000 dev games (`runs/games/dev/Q1/g00-dev-q1-ref.json`):
+**The reference.** Gemini 3.5 Flash-Lite on all 1,000 dev games (`runs/games/dev/Q1/g06-dev-q1-ref.json`):
 - precision 0.835, recall 0.885, **F1 0.859** against the answer key (direct key: 0.815);
 - 1,000 calls, 231,029 input and 5,000 output tokens, **$0.082**, 39 minutes;
 - 0 parse failures.
@@ -80,12 +80,12 @@ The proxy's **score** is the log-odds that the answer is true, read from its top
 
 1. **Reference run:** the oracle on every input (plan `ref`). These are the labels and fill the cache.
    ```bash
-   python run.py Q1 --llm gateway --model gemini-3.5-flash-lite --plan ref --run-id g00-dev-q1-ref --write-run --yes
+   python run.py Q1 --llm gateway --model gemini-3.5-flash-lite --plan ref --run-id g06-dev-q1-ref --write-run --yes
    ```
 2. **Calibration on dev:** the script reads the committed proxy scores and oracle reference file, computes the cost/agreement curve, and picks the cheapest thresholds for each target. This path runs offline.
    The committed files were made with 14 targets and a fine curve:
    ```bash
-   python o1_cascade/calibrate.py --reference g00-dev-q1-ref --targets 0.86 0.87 0.88 0.89 0.90 0.91 0.92 0.93 0.94 0.95 0.96 0.97 0.98 0.99 --curve-rows 60
+   python o1_cascade/calibrate.py --reference g06-dev-q1-ref --targets 0.86 0.87 0.88 0.89 0.90 0.91 0.92 0.93 0.94 0.95 0.96 0.97 0.98 0.99 --curve-rows 60
    ```
    Options:
    - `--targets`: the f1_ref values to find thresholds for (default 0.90 0.95 0.99)
@@ -100,8 +100,8 @@ The proxy's **score** is the log-odds that the answer is true, read from its top
 3. **Operating points:** one official run file per point. The current calibration generator prints commands without `--llm gateway`, so add the flag as below. Replace the example group and run IDs before using the commands for submission.
    ```bash
    python run.py Q1 --set dev --llm gateway --plan o1-<target> --model gemini-3.5-flash-lite --proxy-model local/qwen2.5:3b \
-       --theta-low <θ_low> --theta-high <θ_high> --target <target> --reference-run g00-dev-q1-ref \
-       --run-id g00-dev-q1-o1-<target> --write-run --yes
+       --theta-low <θ_low> --theta-high <θ_high> --target <target> --reference-run g06-dev-q1-ref \
+       --run-id g06-dev-q1-o1-<target> --write-run --yes
    ```
    The run file records `model_proxy`, the thresholds, the score method and the target in `plan_params`, and `reference_run_id`. The checker then reports `oracle_fraction` and the agreement with the reference (`precision_ref`, `recall_ref`, `f1_ref`).
 4. **Evaluation set, once:**

@@ -54,6 +54,6 @@ Hidden properties of the games domain: P136 genre, P179 part of the series, P155
 
 ## Notes
 
-- The group id in the key path comes from `semops/config.py` (`g00` for now): rebuild the keys once the real id is set.
+- The group id in the key path comes from `semops/config.py` (`g06`): rebuild the keys if it ever changes.
 - Running the own queries (needed for the final submission and for the pool) is not in `run.py` yet. Such a run has `query_set` `own` and `query_id` `<group>-<type>`. A Q4-type run must answer with the label **items** (Q-ids), as in the key: the checker maps English names to items only for the common Q4.
 - What the summary shows on the common Q2, as an example: on eval, the leak term "visual novel" alone finds 78% of the visual novels at precision 0.88. A query like that mostly measures string matching, so choose values the text does not usually name, and say so in the report.

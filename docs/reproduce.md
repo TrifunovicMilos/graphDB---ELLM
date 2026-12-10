@@ -4,7 +4,7 @@ Run the project commands from the repository root. The official course `games` p
 
 ## 1. Verify the checked-in evidence offline
 
-Prerequisites are Python, PyOxigraph, the course data and the checker. `requirements.txt` pins pyoxigraph 0.5.13, the version every committed run file was recorded with (the course ran the data and the answer keys with 0.5.11). The run files carry the placeholder group id `g00`; `tools/set_group_id.py` relabels them to the assigned id without any model call.
+Prerequisites are Python, PyOxigraph, the course data and the checker. `requirements.txt` pins pyoxigraph 0.5.13, the version every committed run file was recorded with (the course ran the data and the answer keys with 0.5.11). The run files carry the group id `g06`, assigned by the course; `tools/set_group_id.py` relabels them without any model call if it ever changes.
 
 ```bash
 python3 -m venv .venv
@@ -15,7 +15,7 @@ export SEMOPS_CHECKER_PATH=/absolute/path/to/semops_check.py
 export GAMES_DATA="$PWD/data/games"
 
 python run.py Q1 --set dev --llm fake --n 10
-python "$SEMOPS_CHECKER_PATH" runs/games/dev/Q1/g00-dev-q1-ref.json \
+python "$SEMOPS_CHECKER_PATH" runs/games/dev/Q1/g06-dev-q1-ref.json \
   --data "games=$GAMES_DATA" --results /tmp/llme-dev-reference.csv
 ```
 
@@ -24,7 +24,7 @@ Place `dev/` and `eval/` under `data/games/`. For an alternate data location, se
 To reproduce the Q1 development frontier using the committed scores and reference, run the following with `data/games/` populated. It regenerates the calibration Markdown and CSV, and writes the plot if Matplotlib is installed. Use a disposable checkout if you want to keep the committed copies as-is.
 
 ```bash
-python o1_cascade/calibrate.py --reference g00-dev-q1-ref \
+python o1_cascade/calibrate.py --reference g06-dev-q1-ref \
   --targets 0.86 0.87 0.88 0.89 0.90 0.91 0.92 0.93 0.94 0.95 0.96 0.97 0.98 0.99 \
   --curve-rows 60
 ```
@@ -75,7 +75,7 @@ python "$SEMOPS_CHECKER_PATH" . --data "games=$GAMES_DATA" --results results.csv
 
 Use the same split’s reference run ID for each comparison. For eval, first record the eval reference and apply the thresholds chosen on dev. Keep the thresholds specific to the query and prompt version that produced them. The checked-in frontier shows Q1 development calibration only. See the [cascade experiments](../o1_cascade/README.md) for the other candidate thresholds.
 
-Q3 has two official runs per split, both with plan `ref`, as in the course example `g00`: the structure-first reference, run live, and the semantic-first order replayed from the same split's full Q1 run, with no model call. The checker compares their answers. Ship one of them (`--ship`), or the leaderboard cannot choose.
+Q3 has two official runs per split, both with plan `ref`, as in the course's example run files: the structure-first reference, run live, and the semantic-first order replayed from the same split's full Q1 run, with no model call. The checker compares their answers. Ship one of them (`--ship`), or the leaderboard cannot choose.
 
 ```bash
 python run.py Q3 --set dev --llm gateway --model gemini-3.5-flash-lite \
@@ -92,5 +92,5 @@ Replays copy the models and the prompt version of the Q1 run they reuse, and ref
 
 - Capture the prompt version, model names, threshold values, cache namespace, installed versions, price-list ID and run IDs.
 - Keep each run JSON, the checker’s results table (`results.csv`, committed) and the source log records needed for reproduction. Report oracle routing share, new upstream calls, tokens, wall time, cost, agreement with the reference and F1 against the official key.
-- Resolve the real group ID before packaging. The committed `g00` reference is development evidence. Re-export under the assigned ID with verified cache coverage before treating it as a submission run.
+- Group ID: done. The committed runs carry the assigned id `g06` (relabelled with `tools/set_group_id.py`; every metric unchanged).
 - Verify clean-clone reproduction on another machine. Final reference runs beyond Q1 dev, eval runs, the chosen operating points, the own-query keys and the assigned pool results are still to be collected.

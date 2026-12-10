@@ -17,7 +17,7 @@ The suggested owners follow what each of us already did; swap freely. Write in t
 2. **Edit only the files of your part** (table above). If you need a change in someone else's files, ask the owner. The core code (`run.py`, `semops/`, `query/`) belongs to Part 2. Parts 1 and 4 write their runners in their own folders and import `semops`, without editing it.
 3. **Prompts are frozen (v1).** Nobody changes τ, the instructions or the answer schemas: a change invalidates the cache, the reference runs and the O1 calibration.
 4. **One gateway cache for the group.** Configure the group cache on B2 (`~/llm-gateway/docs/CACHE_B2.md`). Run `cache pull` before working and `cache push` after every run: a request someone already made is then a free cache hit for everyone. Logs and run files are not synchronized; run files go through Git.
-5. **Group id.** Part 2 sets the real one in `semops/config.py` as soon as the course gives it. Until then `g00` is for tests only: pull before writing an official run file.
+5. **Group id.** `g06`, assigned by the course on 10 December and set in `semops/config.py`.
 6. **Report.** Each part writes its sections in `docs/report/part<N>-<topic>.md`; Part 3 assembles them. Everyone writes their own paragraph of the contribution statement.
 7. **One line a day in the group chat:** done, next, blocked.
 
@@ -80,7 +80,7 @@ The suggested owners follow what each of us already did; swap freely. Write in t
    | Q3 structure-first (with `--ship`) | 259 |
    | Q3 semantic-first and Q8 replays (`--source-run <Q1 ref>`) | 0 |
 
-   - Q1 is already done (`g00-dev-q1-ref`). Re-run it under the real id when that arrives: the answers come from the cache, so it costs nothing.
+   - Q1 is already done (`g06-dev-q1-ref`).
    - With our `prices.json`, the whole dev set costs about 1 USD, mostly Q6.
 4. Run the checker on the repository. Commit the run files and `results.csv`.
 
@@ -113,7 +113,7 @@ The suggested owners follow what each of us already did; swap freely. Write in t
    - commit `order_study/results_dev_gateway.*`;
    - write its paragraph for the report in `docs/report/part3-order-study.md`: the shapes, the counts from the gateway log, and the name of the reference shape.
 2. Do the error analysis on dev.
-   - The Q1 reference (`runs/games/dev/Q1/g00-dev-q1-ref.json`) has 35 false positives and 23 false negatives.
+   - The Q1 reference (`runs/games/dev/Q1/g06-dev-q1-ref.json`) has 35 false positives and 23 false negatives.
    - Check the false positives by hand (Wikipedia) and count how many are platformers after all. This measures the incompleteness of the ground truth.
    - Write the result in `analysis/q1-errors.md`. Do the same for Q2 once Part 2's run is in.
 3. On 9–10 December, write the M2 note `docs/m2-note.md` from the outputs of the four parts:
