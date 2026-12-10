@@ -1,15 +1,18 @@
 {
-  "type": "Q2",
-  "question": "Which games are set in a post-apocalyptic world?",
-  "operator": "sem_filter over the main set",
-  "language_expression": "the game is set in a post-apocalyptic world",
+  "type": "Q3",
+  "question": "Among games released on a platform made by Nintendo, which are sports games, racing games included?",
+  "operator": "structural restriction, then sem_filter with the criterion of Q1",
+  "language_expression": "the game is a sports video game (racing games count as sports games)",
   "hidden_property": "P136",
-  "expands": "Q115101598",
+  "expands": "Q868217",
+  "restriction": "a platform (P400) whose manufacturer (P176) is Nintendo (Q8093): visible statements, two hops",
   "leak_terms": [
-    "post-apocalyptic",
-    "post-apocalypse",
-    "apocalyptic",
-    "apocalypse"
+    "sports",
+    "sport",
+    "motorsport",
+    "motorsports",
+    "motor sport",
+    "motor sports"
   ],
-  "notes": "Rare value of the hidden genre (P136): post-apocalyptic video game (Q115101598). It has no subclass in the slice, so the expanded key equals the direct one. A setting rather than a gameplay genre: the text usually describes the world (after a war, a pandemic, a disaster) instead of naming it."
+  "notes": "Built like the common Q3: a free structural pattern first, then the filter of our Q1. A game released on several Nintendo platforms gives several rows (374 dev games in 443 rows), so the shape of the query decides how many calls it makes. The answer key is the Q1 key restricted to these games. The expansion is that of Q1, with the same decisions (racing in; parkour and dance out; see Q1/query.json)."
 }
