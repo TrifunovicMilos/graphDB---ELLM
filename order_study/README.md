@@ -1,6 +1,6 @@
 # Evaluation-order study (due at M2)
 
-The project slides ("The study you must run") ask for two queries, Q1 and Q3, with at least three query shapes each that return the same answer set, the number of calls each shape makes, and the evidence of where the engine evaluated the semantic function. Oxigraph has no `EXPLAIN`: the call count is the evidence. The reference plans then use the shape that makes one call per distinct binding, and the report names it.
+This study asks whether the way a query is written changes how many model calls Oxigraph makes. We took Q1 and Q3 and wrote each in several shapes that return the same answers (Q1 in five shapes, Q3 in four), then counted the calls of each shape. Oxigraph has no `EXPLAIN`, so the call count, read from the gateway log, is how we see where the engine evaluates the semantic function. The shape that makes one call per distinct input is the reference plan used for the runs.
 
 ## Shapes
 
@@ -35,7 +35,7 @@ What it shows:
 - **The reference plans keep the contract.** One call per distinct input, on both sets.
 - **Repeated rows cost repeated calls.** `rows-bind` and `naive-rows` evaluate the function once per solution row, before duplicates are removed. The repeats are identical requests, so the gateway cache answers them: they cost time, not money.
 - **The semantic-first order calls the model on games the query excludes.** Those are new requests, so they cost money. That is why the official semantic-first run of Q3 is a replay of the Q1 decisions (`run.py Q3 --source-run <Q1 run id>`, no calls), as in the course example.
-- **Unlike the slides' film pilot, Oxigraph did not push the filter down to the τ scan here.** The `flat` and `predicate-first` shapes made 1,000 calls, not one per τ literal (1,650 on dev). The report should say so: the placement is a property of this engine version and these queries, not a rule, so the version is pinned (`requirements.txt`).
+- **Unlike the course's film pilot, Oxigraph did not push the filter down to the τ scan here.** The `flat` and `predicate-first` shapes made 1,000 calls, not one per τ literal (1,650 on dev). The placement is a property of this engine version and these queries, not a rule, so the version is pinned (`requirements.txt`).
 
 ## How to run
 
@@ -45,6 +45,6 @@ python order_study/order_study.py --set eval
 python order_study/order_study.py --llm gateway --yes   # counts read from the gateway log
 ```
 
-The stub is the course's own method ("we replaced the model with a deterministic keyword rule"). For the report, also run once through the gateway with a warm cache. The slides ask for counts from the gateway log, and with `--llm gateway` every shape gets its own run id, so the table adds the log's calls, distinct requests and cache hits. Use the local model (the default), or the oracle after its Q1 reference run. Shapes that call outside the input set send new requests.
+The stub is a deterministic keyword rule that costs nothing. Through the gateway, with a warm cache, every shape gets its own run id, so the table adds the log's calls, distinct requests and cache hits. Use the local model (the default), or the oracle after its Q1 reference run. Shapes that call outside the input set send new requests.
 
-To record per shape: the query text (the `.rq` files, versioned here), the result set (`answers/`) and `n_function_calls` (the tables).
+Per shape, the folder keeps the query text (the `.rq` files), the result set (`answers/`) and `n_function_calls` (the tables).

@@ -47,7 +47,7 @@ Set `[google].project_id` in `gateway.toml`, enable Vertex AI on that project an
 
 ```bash
 export SEMOPS_GATEWAY_LOG=/absolute/path/to/gateway/data/calls.jsonl
-export SEMOPS_GROUP_ID=gNN  # Replace with the course-assigned group ID.
+export SEMOPS_GROUP_ID=g06
 
 curl -fsS http://127.0.0.1:8000/health
 python run.py Q1 --set dev --llm gateway --model gemini-3.5-flash-lite --n 1
@@ -57,7 +57,7 @@ The project’s [price list](../prices.json) records the rates used in the run f
 
 ## 3. Record and check a reference and a cascade run
 
-The example uses the proposed 0.96 **Q1** operating point. Replace `gNN` in `SEMOPS_GROUP_ID` first. The reference requests one oracle decision per input, so check the actual gateway cache and budget before proceeding. Omit `--n` for the full set.
+The example uses the 0.96 **Q1** operating point. The reference requests one oracle decision per input, so check the actual gateway cache and budget before proceeding. Omit `--n` for the full set.
 
 ```bash
 REF_RUN="${SEMOPS_GROUP_ID}-dev-q1-ref"

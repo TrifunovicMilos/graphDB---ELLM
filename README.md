@@ -3,7 +3,7 @@
 Team project for the course *Graph Databases* 2026/2027. Group: **LLME**.
 Domain: video games with series. Engine: **Oxigraph** (`pyoxigraph`). Every model call goes through the course **LLM gateway**.
 
-[M1 design note](docs/m1-design-note.md) · [M2 note](docs/m2-note.md) · [Reproduction guide](docs/reproduce.md) · [O1 calibration](o1_cascade/README.md) · [Own queries, as submitted](own_queries/submission/)
+[M1 design note](docs/m1-design-note.pdf) · [M2 note](docs/m2-note.md) · [Reproduction guide](docs/reproduce.md) · [O1 calibration](o1_cascade/README.md) · [Own queries, as submitted](own_queries/submission/)
 
 ## Overview
 
@@ -37,7 +37,7 @@ Everything is measured: quality against the official solutions, cost in model ca
 
 ## M2 (10 December): status
 
-The course's M2 is the **reference system**: reference plans, the evaluation-order study, the common queries on the development set, and our six queries. The slides give no document format; the evidence is this repository. The summary for the TA is [`docs/m2-note.md`](docs/m2-note.md).
+M2 is the **reference system**: reference plans, the evaluation-order study, the common queries on the development set, and our six queries. The evidence is this repository; the summary is [`docs/m2-note.md`](docs/m2-note.md).
 
 **Where to look (M2).** Everything is in this repository, tag `m2`.
 

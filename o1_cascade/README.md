@@ -97,7 +97,7 @@ The proxy's **score** is the log-odds that the answer is true, read from its top
    - `frontier_dev_q1.csv`: every best point
    - `frontier_dev_q1.png`: the plot (needs `pip install matplotlib`)
    - `scores_dev_q1.csv`: the proxy score of every game
-3. **Operating points:** one official run file per point. The current calibration generator prints commands without `--llm gateway`, so add the flag as below. Replace the example group and run IDs before using the commands for submission.
+3. **Operating points:** one official run file per point.
    ```bash
    python run.py Q1 --set dev --llm gateway --plan o1-<target> --model gemini-3.5-flash-lite --proxy-model local/qwen2.5:3b \
        --theta-low <θ_low> --theta-high <θ_high> --target <target> --reference-run g06-dev-q1-ref \
@@ -113,5 +113,5 @@ The proxy's **score** is the log-odds that the answer is true, read from its top
 ## Checked before use
 
 On dev, with the real cached answers of both models:
-- `run.py --plan o1-…` made exactly the decisions the calibration predicted at all three targets: the same number of oracle calls (57, 147, 629) and the same `f1_ref`.
-- The course checker accepted an O1 run file and reported `oracle_fraction` 0.147 and `f1_ref` 0.951 for the 0.95 point.
+- `run.py --plan o1-…` made exactly the decisions the calibration predicted at all three targets: the same number of oracle calls (57, 168, 629) and the same `f1_ref`.
+- The course checker accepts the O1 run files; for the 0.96 point it reports `oracle_fraction` 0.168 and `f1_ref` 0.961.
