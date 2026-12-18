@@ -14,7 +14,7 @@ The oracle was chosen on 50 dev games (25 platformers): F1 0.96 for Flash-Lite a
 Decided on 9 December, from the calibration on dev (24 Nov; all 14 targets from 0.86 to 0.99 are in `calibration_dev_q1.md`).
 
 - **Reported:** 0.90, 0.96 and 0.99. The course asks for at least three operating points.
-- **Chosen:** 0.96, the point to ship on eval (M3). It is the knee of the curve: up to it each +0.01 of f1_ref costs 8–22 oracle calls, beyond it 100–250.
+- **Chosen and shipped:** 0.96; on eval, `g06-eval-q1-o1-96` is the run marked shipped. It is the knee of the curve: up to it each +0.01 of f1_ref costs 8–22 oracle calls, beyond it 100–250.
 - 0.95 would save 21 oracle calls, a difference within the confidence interval. We keep 0.96 for its precision against the reference (0.995 against 0.980) and its F1 against the answer key (0.849 against 0.840).
 
 The three runs on dev (8 Dec), as the course checker reads them:
@@ -31,8 +31,27 @@ The three runs on dev (8 Dec), as the course checker reads them:
   - Every proxy and oracle request was a cache hit of the calibration and of the reference run, so the runs cost nothing.
   - The cost column is the checker's accounting of the calls at list price: a saving of 94%, 83% and 36% against the reference.
   - The wall times in the checker output measure only cache hits.
-- **Thresholds fixed.** The same values run once on eval, after the eval reference of Q1 exists.
+- **Thresholds fixed.** The same values ran once on eval (next section).
 - **Versions.** The run files carry the group id `g06` and were recorded with Oxigraph 0.5.13 (see the main README).
+
+## Eval, run once (18 December)
+
+The thresholds learned on dev, unchanged, on the 4,000 eval games, after the eval reference of Q1 (`g06-eval-q1-ref`, 17 December). Each point ran once, as the course asks.
+
+| Point | Run id | Oracle calls | f1_ref (P / R) | F1 vs answer key (P / R) | Cost (vs reference) |
+|---|---|---|---|---|---|
+| 0.90 | `g06-eval-q1-o1-90` | 246 (6.2%) | 0.902 (0.955 / 0.854) | 0.793 (0.824 / 0.765) | $0.0210 (−94%) |
+| **0.96 (shipped)** | `g06-eval-q1-o1-96` | 797 (19.9%) | 0.968 (0.996 / 0.941) | 0.824 (0.832 / 0.817) | $0.0691 (−79%) |
+| 0.99 | `g06-eval-q1-o1-99` | 2,660 (66.5%) | 0.994 (1.000 / 0.987) | 0.829 (0.819 / 0.840) | $0.2263 (−32%) |
+| reference | `g06-eval-q1-ref` | 4,000 (100%) | 1 | 0.832 (0.816 / 0.848) | $0.3342 |
+
+- **The calibration holds on eval.** Every point reached its target agreement (0.902, 0.968 and 0.994 for 0.90, 0.96 and 0.99), with a slightly larger share of games sent to the oracle than on dev (6.2%, 19.9% and 66.5% against 5.7%, 16.8% and 62.9%).
+- **What the shipped point gives up.** 0.96 loses 0.008 F1 against the answer key (0.824 against 0.832) for 79% less oracle cost. Going on to 0.99 more than triples the oracle share for +0.005 F1.
+- **Cost.**
+  - No new request was paid. The proxy scored the 4,000 games once, in the 0.96 run (45 minutes on the Mac), and the other two points reused its cached answers. Every oracle request was a cache hit of the eval reference.
+  - The cost column is the checker's list-price accounting of the oracle calls. The proxy is free in our price list (`prices.json`), while the course will charge a price for local models on the leaderboard, so the real saving is smaller. To be updated when the official price list is out.
+- **Files.** `frontier_eval_q1.csv` (both sets, every point) and `frontier_dev_eval_q1.png`, written by `python o1_cascade/frontier_eval.py` from `results.csv` (run the checker first).
+- **How they were made.** The commands, with their prerequisites (the eval reference of Q1 first, Ollama with `qwen2.5:3b`, the gateway), are in [`docs/reproduce.md`](../docs/reproduce.md), section 4. The 0.96 run is the only one marked shipped.
 
 ## Results on dev (Q1, 24 Nov)
 
@@ -104,7 +123,7 @@ The proxy's **score** is the log-odds that the answer is true, read from its top
        --run-id g06-dev-q1-o1-<target> --write-run --yes
    ```
    The run file records `model_proxy`, the thresholds, the score method and the target in `plan_params`, and `reference_run_id`. The checker then reports `oracle_fraction` and the agreement with the reference (`precision_ref`, `recall_ref`, `f1_ref`).
-4. **Evaluation set, once:**
+4. **Evaluation set, once** (done on 18 December, see "Eval, run once"):
    - the reference run on eval (mandatory anyway),
    - then the same three operating points **with the thresholds learned on dev**, without recalibrating.
 

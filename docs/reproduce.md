@@ -87,3 +87,39 @@ python run.py Q8 --set dev --source-run "$REF_RUN" \
 ```
 
 Replays copy the models and the prompt version of the Q1 run they reuse, and refuse a sampled Q1 run. For Q6, use `--n` and `--m` for debugging only, and account for 5,000 pairs in the full nested-loop plan.
+
+## 4. Evaluation set (M3)
+
+The runs of 17–18 December, in the order they must run: the Q3 structure-first run is a cache hit of the Q1 run, the semantic-first order and Q8 replay it, and the O1 oracle requests are cache hits of it too. Each plan runs once on eval.
+
+Prerequisites: the gateway running, the environment of section 2, and `SEMOPS_GROUP_ID` set to `g06` or unset. A leftover value ends up in the run files' `group_id` (the checker then warns that the files carry two group ids). For O1, Ollama running with `qwen2.5:3b`.
+
+```bash
+python run.py Q1 --set eval --llm gateway --model gemini-3.5-flash-lite --plan ref --run-id g06-eval-q1-ref --write-run --yes
+python run.py Q3 --set eval --llm gateway --model gemini-3.5-flash-lite --run-id g06-eval-q3-structural-first --write-run --ship --yes
+python run.py Q3 --set eval --source-run g06-eval-q1-ref --run-id g06-eval-q3-semantic-first --write-run
+python run.py Q8 --set eval --source-run g06-eval-q1-ref --run-id g06-eval-q8-from-q1 --write-run
+python run.py Q2 --set eval --llm gateway --model gemini-3.5-flash-lite --plan ref --run-id g06-eval-q2-ref --write-run --yes
+python run.py Q4 --set eval --llm gateway --model gemini-3.5-flash-lite --plan ref --run-id g06-eval-q4-ref --write-run --yes
+python run.py Q5 --set eval --llm gateway --model gemini-3.5-flash-lite --plan ref --run-id g06-eval-q5-ref --write-run --yes
+python run.py Q6 --set eval --llm gateway --model gemini-3.5-flash-lite --plan ref --run-id g06-eval-q6-ref --write-run --yes
+```
+
+Q2, Q4, Q5 and Q6 do not depend on Q1 and can run in parallel terminals. On 17 December they took 3.2 h (Q1, Q2), 47 min (Q4), 1.7 h (Q5) and 3.7 h (Q6), and cost 2.19 USD in new requests.
+
+The O1 operating points, with the thresholds learned on dev (`o1_cascade/README.md`). Run 0.96 first: the proxy scores the 4,000 games there (45 minutes), and the other two points reuse its cached answers.
+
+```bash
+python run.py Q1 --set eval --llm gateway --plan o1-96 --model gemini-3.5-flash-lite --proxy-model local/qwen2.5:3b --theta-low -18.720532 --theta-high 10.692574 --target 0.96 --reference-run g06-eval-q1-ref --run-id g06-eval-q1-o1-96 --write-run --ship --yes
+python run.py Q1 --set eval --llm gateway --plan o1-90 --model gemini-3.5-flash-lite --proxy-model local/qwen2.5:3b --theta-low -12.370856 --theta-high 3.002084 --target 0.90 --reference-run g06-eval-q1-ref --run-id g06-eval-q1-o1-90 --write-run --yes
+python run.py Q1 --set eval --llm gateway --plan o1-99 --model gemini-3.5-flash-lite --proxy-model local/qwen2.5:3b --theta-low -21.045546 --theta-high 14.318511 --target 0.99 --reference-run g06-eval-q1-ref --run-id g06-eval-q1-o1-99 --write-run --yes
+```
+
+Then the checker, which rewrites `results.csv`, and the frontier of both sets:
+
+```bash
+python "$SEMOPS_CHECKER_PATH" . --data "games=$GAMES_DATA" --results results.csv
+python o1_cascade/frontier_eval.py
+```
+
+Q1 has four eval runs and Q3 two, so each has exactly one marked shipped (`--ship`): O1 0.96 for Q1, structure-first for Q3. The leaderboard reads the shipped run.

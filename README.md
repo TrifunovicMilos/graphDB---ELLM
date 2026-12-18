@@ -33,7 +33,8 @@ Everything is measured: quality against the official solutions, cost in model ca
 | Run files (`semops-run/1`) | written by `run.py --write-run`; `--ship` marks the run the leaderboard uses |
 | Evaluation-order study (M2) | done: Q1 in 5 shapes, Q3 in 4, with the stub and through the gateway (counts from the log): [`order_study/`](order_study/README.md), [`docs/report/order-study.md`](docs/report/order-study.md) |
 | Own queries (M2) | done: the six course specifications in [`own_queries/submission/`](own_queries/submission/), validated with the course's Query Pool Generator, with keys, positive rates and leakage checks: [`own_queries/summary.md`](own_queries/summary.md) |
-| O1 cascade | calibrated on Q1 dev; three operating points run on dev, 0.96 chosen: [`o1_cascade/`](o1_cascade/README.md) |
+| Evaluation set (M3) | done for Q1–Q6 and Q8 (Q3 in both orders) on 17 December: [`results.csv`](results.csv); commands in [`docs/reproduce.md`](docs/reproduce.md) §4 |
+| O1 cascade | calibrated on Q1 dev; three operating points run on dev and, with the same thresholds, once on eval; 0.96 shipped: [`o1_cascade/`](o1_cascade/README.md) |
 
 ## M2 (10 December): status
 
