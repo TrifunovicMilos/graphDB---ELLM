@@ -67,6 +67,18 @@ def answer_classify(labels_by_game):
         rows.append(row)
     return _result_set(["entity", "label"], rows)
 
+def answer_classify_items(labels_by_game, name_to_qid):
+    """Own and pool Q4: {game: label name} -> the label as an item, as in the answer key (the checker maps
+    English names to items only for the common Q4). A name outside the label set stays unbound (a miss)."""
+    rows = []
+    for e in sorted(labels_by_game):
+        row = {"entity": _uri(e)}
+        code = name_to_qid.get((labels_by_game[e] or "").strip().rstrip(".").lower())
+        if code:
+            row["label"] = _uri(code)
+        rows.append(row)
+    return _result_set(["entity", "label"], rows)
+
 def answer_extract(resolved_by_game):
     """Q5: {game: entity code or None}. Unresolved answers stay unbound."""
     rows = []
@@ -105,13 +117,16 @@ def load_prices(path):
 
 def write_run(repo_root, *, query_id, data_set, run_id, plan_id, model, answer, n_input,
               sample, started, finished, wallclock, prices_path, plan_params=None,
-              reference_run_id=None, source_run_id=None, labels=None, model_proxy=None, shipped=False):
+              reference_run_id=None, source_run_id=None, labels=None, model_proxy=None, shipped=False,
+              query_set="common", language_expression=None):
     """Builds the run document, validates it with the checker and writes it. Returns the path.
 
     `started`/`finished` are Unix seconds, `wallclock` is seconds, `n_input` is the size of the
     input set (for a join: left x right). With `source_run_id` the run reuses the decisions of
     another run (Q3 semantic-first, Q8) and has no calls of its own. `shipped` marks the run that
     represents the group for this query and set (the leaderboard uses it); at most one per query and set.
+    `query_set` is common, own or pool; own and pool runs pass their `language_expression` (common runs take
+    the fixed one of config.LANGEX) and a query id such as g06-Q1.
     """
     checker = load_checker()
     calls = [] if source_run_id else checker.calls_from_log(config.GATEWAY_LOG, run_id)
@@ -119,11 +134,11 @@ def write_run(repo_root, *, query_id, data_set, run_id, plan_id, model, answer, 
         "format": "semops-run/1",
         "run": {
             "group_id": config.GROUP_ID, "domain": config.DOMAIN, "data_set": data_set,
-            "query_set": "common", "query_id": query_id, "run_id": run_id, "plan_id": plan_id,
+            "query_set": query_set, "query_id": query_id, "run_id": run_id, "plan_id": plan_id,
             "plan_params": plan_params or {}, "reference_run_id": reference_run_id,
             "source_run_id": source_run_id, "engine": "oxigraph-" + ox.__version__,
             "model_oracle": model, "model_proxy": model_proxy,
-            "language_expression": config.LANGEX[query_id], "labels": labels,
+            "language_expression": language_expression or config.LANGEX[query_id], "labels": labels,
             "n_input_bindings": n_input, "sample": sample, "pool_mode": None, "shipped": bool(shipped),
             "started_at": utc(started), "finished_at": utc(finished), "wallclock_s": round(wallclock, 3),
         },

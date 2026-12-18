@@ -78,12 +78,15 @@ def _bool(value):
     return ox.Literal("true" if value else "false", datatype=XSD_BOOL)
 
 
-def make_functions(backend, stats, quiet=False):
+def make_functions(backend, stats, quiet=False, labels=None):
     """Dictionary {function IRI: Python function} for `store.query(..., custom_functions=...)`.
 
     Called by pipelines.py with the backend chosen by run.py. `stats` is updated at every call.
+    `labels`: the label names of sem_classify (default: the 8 labels of the common Q4, config.LABELS);
+    own and pool queries pass the label set of their specification.
     """
-    labels = list(config.LABELS.values())
+    labels = list(labels) if labels else list(config.LABELS.values())
+    known = {l.strip().lower() for l in labels}
     FAILED = object()      # returned by guarded() when the backend raised
 
     def guarded(call):
@@ -122,7 +125,7 @@ def make_functions(backend, stats, quiet=False):
         if answer is None:
             stats.broken += 1
             answer = ""
-        elif answer != "" and answer.strip().rstrip(".").lower() not in config.NAME_TO_QID:
+        elif answer != "" and answer.strip().rstrip(".").lower() not in known:
             stats.out_of_list += 1
         log(tau.value, answer)
         return ox.Literal(answer)

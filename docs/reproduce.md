@@ -123,3 +123,18 @@ python o1_cascade/frontier_eval.py
 ```
 
 Q1 has four eval runs and Q3 two, so each has exactly one marked shipped (`--ship`): O1 0.96 for Q1, structure-first for Q3. The leaderboard reads the shipped run.
+
+## 5. Our own queries
+
+`own_queries/run_own.py` runs a course specification of `own_queries/submission/` with its reference plan and the frozen prompt v1. Same prerequisites as section 4 (gateway, environment, `SEMOPS_GROUP_ID` set to `g06` or unset). Run Q1 before Q3 (the Q3 calls are cache hits of Q1: same criterion) and before Q8 (a replay of Q1, no model call).
+
+```bash
+python own_queries/run_own.py own_queries/submission/g06-Q1.json --set dev --llm gateway --model gemini-3.5-flash-lite --write-run --yes
+python own_queries/run_own.py own_queries/submission/g06-Q3.json --set dev --llm gateway --model gemini-3.5-flash-lite --write-run --yes
+python own_queries/run_own.py own_queries/submission/g06-Q8.json --set dev --source-run g06-dev-own-q1-ref --write-run
+python own_queries/run_own.py own_queries/submission/g06-Q2.json --set dev --llm gateway --model gemini-3.5-flash-lite --write-run --yes
+python own_queries/run_own.py own_queries/submission/g06-Q4.json --set dev --llm gateway --model gemini-3.5-flash-lite --write-run --yes
+python own_queries/run_own.py own_queries/submission/g06-Q6.json --set dev --llm gateway --model gemini-3.5-flash-lite --write-run --yes
+```
+
+The same commands with `--set eval` (and `--source-run g06-eval-own-q1-ref` for Q8) give the eval runs. Default run ids: `g06-<set>-own-q<n>-ref`. Without `--write-run`, `--llm fake` and `--n` / `--m` give free or small tests. The script refuses a run id that already has a run file or calls in the gateway log, so that a run file never mixes two executions.
