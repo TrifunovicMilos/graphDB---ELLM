@@ -32,7 +32,7 @@ Everything is measured: quality against the official solutions, cost in model ca
 | Q8 count per decade | done, replays a Q1 run |
 | Run files (`semops-run/1`) | written by `run.py --write-run`; `--ship` marks the run the leaderboard uses |
 | Evaluation-order study (M2) | done: Q1 in 5 shapes, Q3 in 4, with the stub and through the gateway (counts from the log): [`order_study/`](order_study/README.md), [`docs/report/order-study.md`](docs/report/order-study.md) |
-| Own queries (M2) | done: the six course specifications in [`own_queries/submission/`](own_queries/submission/), validated with the course's Query Pool Generator, with keys, positive rates and leakage checks: [`own_queries/summary.md`](own_queries/summary.md) |
+| Own queries (M2) | done: the six course specifications in [`own_queries/submission/`](own_queries/submission/), validated with the course's Query Pool Generator, with keys, positive rates and leakage checks: [`own_queries/summary.md`](own_queries/summary.md). Run on dev and eval on 18–19 December with `own_queries/run_own.py`; results in [`own_queries/README.md`](own_queries/README.md) |
 | Evaluation set (M3) | done for Q1–Q6 and Q8 (Q3 in both orders) on 17 December: [`results.csv`](results.csv); commands in [`docs/reproduce.md`](docs/reproduce.md) §4 |
 | O1 cascade | calibrated on Q1 dev; three operating points run on dev and, with the same thresholds, once on eval; 0.96 shipped: [`o1_cascade/`](o1_cascade/README.md) |
 
@@ -177,5 +177,5 @@ Notes:
 ## Known limitations
 
 - **No fixed seed.** The slides ask for temperature 0 and a fixed seed. The course gateway has no seed parameter, so every request runs at temperature 0 without one. The variance of repeated runs has not been measured yet.
-- **Response cache.** The cache that answers re-runs lives in the gateway (SQLite) and is not in the repository yet: on another machine, re-running a model query sends new requests. The submission checklist asks for the cache to be shipped with the final submission.
+- **Response cache.** The cache that answers re-runs lives in the gateway (SQLite). Since 19 December the group shares it through the gateway's B2 synchronization (`cache pull` / `cache push`, see the gateway's `docs/CACHE_B2.md`), so a member with the group's credentials re-runs every committed run from the cache. It is not in the repository yet: without it, re-running a model query sends new requests. The submission checklist asks for the cache to be shipped with the final submission.
 - **Run node.** The slides pass a run node (model, instructions, cache namespace) as the third argument of every `sem:` function. We pass these values from Python, and the run files record the model and the instructions. Provenance for derived edges (the materialization, M3) is not implemented yet.

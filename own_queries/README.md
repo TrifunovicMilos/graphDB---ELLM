@@ -34,6 +34,31 @@ On 10 December: six valid specifications, no warnings on dev and eval, the same 
 
 The folder holds the six specifications only: the tool reads every `.json` of the folder it is given, and our `query.json` files are not in the course format. The two must stay in step: the question and ℓ of `query.json` equal those of the specification, and `key.rq` returns the rows of its `ground_truth_query`.
 
+## Results of the runs (18–19 December)
+
+Each query ran once on dev and once on eval with `own_queries/run_own.py` (prompt v1, Gemini 3.5 Flash-Lite through the gateway). The course checker scores them against our keys: the rows of `results.csv` with `query_set` `own`.
+
+| Query | Metric | Dev | Eval |
+|---|---|---|---|
+| g06-Q1 sports games | F1 (P / R) | 0.932 (0.912 / 0.954) | 0.933 (0.910 / 0.956) |
+| g06-Q2 post-apocalyptic setting | F1 (P / R) | 0.309 (0.185 / 0.944) | 0.267 (0.158 / 0.862) |
+| g06-Q3 Nintendo platform, then sports | F1 (P / R) | 0.933 (0.933 / 0.933) | 0.932 (0.902 / 0.965) |
+| g06-Q4 gameplay family | macro-F1 / accuracy / hit rate | 0.846 / 0.854 / 0.863 | 0.856 / 0.867 / 0.874 |
+| g06-Q6 game and series share a genre | F1 (P / R) | 0.202 (0.115 / 0.835) | 0.231 (0.134 / 0.832) |
+| g06-Q8 sports games per decade | mean absolute relative error | 0.093 | 0.044 |
+
+0 parse failures. 2.84 USD in new requests; Q3 was answered entirely from the cache of Q1 (same criterion), and Q8 replays Q1.
+
+**What the results show.**
+- **Q1 and Q3 are high because the text gives the answer away,** as the leakage check predicted: in 13 of the 20 eval positives of Q1 (16 of 20 for Q3) the text says "sports", "sport" or "racing".
+- **Q2: the model accepts far more than the key.** 92 games accepted on dev against 18 in the key (317 against 58 on eval). Of the 75 dev false positives, only 5 have a text that mentions an apocalypse or a wasteland (16 of 267 on eval). A sample mixes games that plausibly fit but lack the Wikidata statement (Escape Dead Island, Tides of Tomorrow) with games that clearly do not (Spyro, Ty the Tasmanian Tiger, Guilty Gear): ground-truth incompleteness and model over-acceptance together. A hand check of a sample, which would say how many are true after all, is not done yet.
+- **Q6: the model reads "share a genre" much more loosely than the key.** It accepts a median of 34 of the 100 series per game on dev (37 on eval). Of the 1,444 dev false-positive pairs (1,595 on eval):
+  - 62% share no related genre in Wikidata at all (66% on eval), for example an ice-hockey game and a racing series;
+  - 25% involve a series with no genre statement (14% on eval), a gap of the key: all the pairs of such a series are negative;
+  - 12% have genres where one is a subgenre of the other (19% on eval): the key matches only identical genre items, by decision (see `Q6/query.json`).
+
+  The wording of ℓ decides these borderline cases, and other groups will run this query in the pool with the same wording.
+
 ## How to write one
 
 1. Copy the folder of the same type from `selftest/` (each one rebuilds the key of the common query of that type) to `own_queries/<type>/`, for example `own_queries/Q2/`.

@@ -138,3 +138,5 @@ python own_queries/run_own.py own_queries/submission/g06-Q6.json --set dev --llm
 ```
 
 The same commands with `--set eval` (and `--source-run g06-eval-own-q1-ref` for Q8) give the eval runs. Default run ids: `g06-<set>-own-q<n>-ref`. Without `--write-run`, `--llm fake` and `--n` / `--m` give free or small tests. The script refuses a run id that already has a run file or calls in the gateway log, so that a run file never mixes two executions.
+
+On 18–19 December, in four parallel terminals, the runs took 19 minutes (Q1, Q2), 11 minutes (Q4) and 1.6 hours (Q6) on dev, and 1.3 hours (Q1, Q2), 41 minutes (Q4) and 1.6 hours (Q6) on eval; Q3 and Q8 took seconds. They cost 2.84 USD in new requests (1.04 on dev, 1.80 on eval).
