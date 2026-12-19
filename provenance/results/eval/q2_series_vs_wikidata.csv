@@ -1,0 +1,48 @@
+game,series,evidence,run,assertedSame
+Q1038622,Q906030,sem_join answered true for The Legend of Heroes III: Song of the Ocean and The Legend of Heroes,http://example.org/semop/run-g06-eval-q6-ref,true
+Q104651901,Q1766436,sem_join answered true for Dragon Age: The Veilguard and Dragon Age,http://example.org/semop/run-g06-eval-q6-ref,true
+Q105427208,Q380346,sem_join answered true for Total War: Warhammer III and Total War,http://example.org/semop/run-g06-eval-q6-ref,true
+Q1062256,Q1868782,sem_join answered true for Colin McRae Rally and Colin McRae Rally and Dirt,http://example.org/semop/run-g06-eval-q6-ref,true
+Q108054772,Q192156,sem_join answered true for Call of Duty: Vanguard and Call of Duty,http://example.org/semop/run-g06-eval-q6-ref,true
+Q1114413,Q7903060,sem_join answered true for Worms: The Director's Cut and Worms,http://example.org/semop/run-g06-eval-q6-ref,true
+Q11361731,Q528169,sem_join answered true for Shiren the Wanderer 4: The Eye of God and the Devil's Navel and Mystery Dungeon,http://example.org/semop/run-g06-eval-q6-ref,true
+Q11361731,Q27792532,sem_join answered true for Shiren the Wanderer 4: The Eye of God and the Devil's Navel and Shiren the Wanderer,http://example.org/semop/run-g06-eval-q6-ref,true
+Q113679049,Q113679146,sem_join answered true for Azure Striker Gunvolt 3 and Gunvolt,http://example.org/semop/run-g06-eval-q6-ref,true
+Q114770599,Q236821,sem_join answered true for Silent Hill 2 and Silent Hill,http://example.org/semop/run-g06-eval-q6-ref,true
+Q1205676,Q1196737,sem_join answered true for Mario Party 2 and Mario Party,http://example.org/semop/run-g06-eval-q6-ref,true
+Q125405366,Q1083352,sem_join answered true for Persona 6 and Persona,http://example.org/semop/run-g06-eval-q6-ref,true
+Q133804482,Q2569953,sem_join answered true for Kirby Air Riders and Kirby,http://example.org/semop/run-g06-eval-q6-ref,true
+Q137796923,Q38609053,sem_join answered true for Life Is Strange: Reunion and Life Is Strange,http://example.org/semop/run-g06-eval-q6-ref,true
+Q1408991,Q1886116,sem_join answered true for Final Fantasy Legend II and SaGa,http://example.org/semop/run-g06-eval-q6-ref,true
+Q15479130,Q1180890,sem_join answered true for Dead or Alive 5 Ultimate and Dead or Alive,http://example.org/semop/run-g06-eval-q6-ref,true
+Q1621509,Q1470832,sem_join answered true for Under a Killing Moon and Tex Murphy,http://example.org/semop/run-g06-eval-q6-ref,true
+Q17118361,Q241163,sem_join answered true for Mortal Kombat X and Mortal Kombat,http://example.org/semop/run-g06-eval-q6-ref,true
+Q17506098,Q512849,sem_join answered true for NBA 2K15 and NBA 2K,http://example.org/semop/run-g06-eval-q6-ref,true
+Q19861425,Q1189289,sem_join answered true for Tony Hawk's Pro Skater 5 and Tony Hawk's,http://example.org/semop/run-g06-eval-q6-ref,true
+Q20856983,Q48854,sem_join answered true for NBA Live 16 and NBA Live,http://example.org/semop/run-g06-eval-q6-ref,true
+Q20897325,Q339944,sem_join answered true for Phoenix Wright: Ace Attorney – Spirit of Justice and Ace Attorney,http://example.org/semop/run-g06-eval-q6-ref,true
+Q2147678,Q1886116,sem_join answered true for Unlimited Saga and SaGa,http://example.org/semop/run-g06-eval-q6-ref,true
+Q2290347,Q2981041,sem_join answered true for Super Monkey Ball: Banana Blitz and Super Monkey Ball,http://example.org/semop/run-g06-eval-q6-ref,true
+Q2316781,Q4897444,sem_join answered true for The Urbz: Sims in the City and The Sims,http://example.org/semop/run-g06-eval-q6-ref,true
+Q2450676,Q1322692,sem_join answered true for Armored Core: Project Phantasma and Armored Core,http://example.org/semop/run-g06-eval-q6-ref,true
+Q2468410,Q1563177,sem_join answered true for Shinobi and Shinobi,http://example.org/semop/run-g06-eval-q6-ref,true
+Q2631425,Q14711888,sem_join answered true for Virtua Tennis 2 and Virtua Tennis,http://example.org/semop/run-g06-eval-q6-ref,true
+Q2701206,Q1195594,sem_join answered true for Harvest Moon: Animal Parade and Story of Seasons,http://example.org/semop/run-g06-eval-q6-ref,true
+Q2723207,Q466530,sem_join answered true for The Elder Scrolls Adventures: Redguard and The Elder Scrolls,http://example.org/semop/run-g06-eval-q6-ref,true
+Q3111147,Q8068040,sem_join answered true for Onimusha: Dawn of Dreams and Onimusha,http://example.org/semop/run-g06-eval-q6-ref,true
+Q3234480,Q743242,sem_join answered true for Trauma Center: New Blood and Trauma Center,http://example.org/semop/run-g06-eval-q6-ref,true
+Q3286611,Q512849,sem_join answered true for NBA 2K7 and NBA 2K,http://example.org/semop/run-g06-eval-q6-ref,true
+Q3538777,Q15071587,sem_join answered true for E.X. Troopers and Lost Planet,http://example.org/semop/run-g06-eval-q6-ref,true
+Q3877121,Q590004,sem_join answered true for Ninja Gaiden and Ninja Gaiden,http://example.org/semop/run-g06-eval-q6-ref,true
+Q5197739,Q1051576,sem_join answered true for Cyber Troopers Virtual-On Marz and Virtual-On,http://example.org/semop/run-g06-eval-q6-ref,true
+Q55291,Q55305,sem_join answered true for Star Wars Jedi Knight: Dark Forces II and Star Wars: Jedi Knight,http://example.org/semop/run-g06-eval-q6-ref,true
+Q61831178,Q4802838,sem_join answered true for Super Mario Maker 2 and Super Mario,http://example.org/semop/run-g06-eval-q6-ref,true
+Q7354283,Q2323659,sem_join answered true for Rock Band Reloaded and Rock Band,http://example.org/semop/run-g06-eval-q6-ref,true
+Q7378190,Q7378191,sem_join answered true for Rugby League 2: World Cup Edition and Rugby League,http://example.org/semop/run-g06-eval-q6-ref,true
+Q746280,Q1470832,sem_join answered true for The Pandora Directive and Tex Murphy,http://example.org/semop/run-g06-eval-q6-ref,true
+Q7746870,Q848000,sem_join answered true for The Legendary Starfy and The Legendary Starfy,http://example.org/semop/run-g06-eval-q6-ref,true
+Q83265,Q132730,sem_join answered true for Grand Theft Auto: San Andreas and Grand Theft Auto,http://example.org/semop/run-g06-eval-q6-ref,true
+Q906070,Q1868782,sem_join answered true for Dirt 3 and Colin McRae Rally and Dirt,http://example.org/semop/run-g06-eval-q6-ref,true
+Q906895,Q157387,sem_join answered true for Prince of Persia 2: The Shadow and the Flame and Prince of Persia,http://example.org/semop/run-g06-eval-q6-ref,true
+Q92464687,Q420292,sem_join answered true for Assassin's Creed Valhalla and Assassin's Creed,http://example.org/semop/run-g06-eval-q6-ref,true
+Q99439853,Q5102631,sem_join answered true for Disgaea 6: Defiance of Destiny and Disgaea,http://example.org/semop/run-g06-eval-q6-ref,true

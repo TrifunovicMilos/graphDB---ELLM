@@ -1,0 +1,28 @@
+PREFIX ex:   <http://example.org/semop/>
+PREFIX wd:   <http://www.wikidata.org/entity/>
+PREFIX wdt:  <http://www.wikidata.org/prop/direct/>
+PREFIX rdf:  <http://www.w3.org/1999/02/22-rdf-syntax-ns#>
+PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
+PREFIX prov: <http://www.w3.org/ns/prov#>
+# Separability: the same kind of fact (game -> developer) asked for asserted facts only (default graph),
+# derived facts only (the named graphs of the runs), both (their union, each edge once), and the edges that
+# are both asserted and derived. Main-set games only, on both sides.
+SELECT ?view (COUNT(DISTINCT ?edge) AS ?edges) WHERE {
+  {
+    ?game ex:inSet ex:set-main ; wdt:P178 ?developer .
+    BIND("1 asserted facts (default graph)" AS ?view)
+  } UNION {
+    GRAPH ?run { ?game ex:derivedDeveloper ?developer }
+    BIND("2 derived facts (named graphs of the runs)" AS ?view)
+  } UNION {
+    { ?game ex:inSet ex:set-main ; wdt:P178 ?developer } UNION { GRAPH ?run { ?game ex:derivedDeveloper ?developer } }
+    BIND("3 both together (union, each edge once)" AS ?view)
+  } UNION {
+    GRAPH ?run { ?game ex:derivedDeveloper ?developer }
+    ?game wdt:P178 ?developer .
+    BIND("4 edges that are asserted and derived" AS ?view)
+  }
+  BIND(CONCAT(STR(?game), " ", STR(?developer)) AS ?edge)
+}
+GROUP BY ?view
+ORDER BY ?view

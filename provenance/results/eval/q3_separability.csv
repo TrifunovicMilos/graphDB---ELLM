@@ -1,0 +1,5 @@
+view,edges
+1 asserted facts (default graph),3472
+2 derived facts (named graphs of the runs),2844
+"3 both together (union, each edge once)",3998
+4 edges that are asserted and derived,2318

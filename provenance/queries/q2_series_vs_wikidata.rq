@@ -1,0 +1,17 @@
+PREFIX ex:   <http://example.org/semop/>
+PREFIX wd:   <http://www.wikidata.org/entity/>
+PREFIX wdt:  <http://www.wikidata.org/prop/direct/>
+PREFIX rdf:  <http://www.w3.org/1999/02/22-rdf-syntax-ns#>
+PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
+PREFIX prov: <http://www.w3.org/ns/prov#>
+# Mixed query 2 for the join: every derived series membership (Q6), with its evidence, and whether Wikidata
+# asserts it (P179, part of the series, a hidden statement loaded into the named graph ex:wikidata-hidden).
+SELECT ?game ?series ?evidence ?run ?assertedSame WHERE {
+  GRAPH ?run {
+    ?d a rdf:Statement ;
+       rdf:subject ?game ; rdf:predicate ex:derivedPartOfSeries ; rdf:object ?series ;
+       ex:evidence ?evidence .
+  }
+  BIND(EXISTS { GRAPH ex:wikidata-hidden { ?game wdt:P179 ?series } } AS ?assertedSame)
+}
+ORDER BY ?game

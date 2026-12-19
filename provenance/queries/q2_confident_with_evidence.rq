@@ -1,0 +1,21 @@
+PREFIX ex:   <http://example.org/semop/>
+PREFIX wd:   <http://www.wikidata.org/entity/>
+PREFIX wdt:  <http://www.wikidata.org/prop/direct/>
+PREFIX rdf:  <http://www.w3.org/1999/02/22-rdf-syntax-ns#>
+PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
+PREFIX prov: <http://www.w3.org/ns/prov#>
+# Mixed query 2: the confident derived edges, with their evidence, and whether Wikidata asserts the same fact.
+# Confident: a match score of at least 0.9 (an exact or nearly exact name, see materialize.py).
+# assertedSame: Wikidata's developer statement (P178, default graph) names the same company.
+# assertedOther: Wikidata names another company and not this one. Neither: no developer asserted.
+SELECT ?game ?developer ?score ?matchType ?evidence ?run ?assertedSame ?assertedOther WHERE {
+  GRAPH ?run {
+    ?d a rdf:Statement ;
+       rdf:subject ?game ; rdf:predicate ex:derivedDeveloper ; rdf:object ?developer ;
+       ex:score ?score ; ex:matchType ?matchType ; ex:evidence ?evidence .
+  }
+  FILTER(?score >= 0.9)
+  BIND(EXISTS { ?game wdt:P178 ?developer } AS ?assertedSame)
+  BIND((!?assertedSame && EXISTS { ?game wdt:P178 ?other }) AS ?assertedOther)
+}
+ORDER BY DESC(?score) ?game

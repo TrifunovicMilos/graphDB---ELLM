@@ -1,0 +1,16 @@
+PREFIX ex:   <http://example.org/semop/>
+PREFIX wd:   <http://www.wikidata.org/entity/>
+PREFIX wdt:  <http://www.wikidata.org/prop/direct/>
+PREFIX rdf:  <http://www.w3.org/1999/02/22-rdf-syntax-ns#>
+PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
+PREFIX prov: <http://www.w3.org/ns/prov#>
+# Mixed query 1: a derived edge followed by an asserted one.
+# The games whose MODEL-DERIVED developer (named graph of the Q5 run) is ASSERTED by Wikidata (default
+# graph) to be based in Japan: the structural restriction of the common Q3, reached through a derived edge.
+SELECT ?game ?gameLabel ?developer ?developerLabel ?run WHERE {
+  GRAPH ?run { ?game ex:derivedDeveloper ?developer . }
+  ?developer wdt:P17 wd:Q17 .
+  OPTIONAL { ?game rdfs:label ?gameLabel }
+  OPTIONAL { ?developer rdfs:label ?developerLabel }
+}
+ORDER BY ?game

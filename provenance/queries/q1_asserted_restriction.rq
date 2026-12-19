@@ -1,0 +1,14 @@
+PREFIX ex:   <http://example.org/semop/>
+PREFIX wd:   <http://www.wikidata.org/entity/>
+PREFIX wdt:  <http://www.wikidata.org/prop/direct/>
+PREFIX rdf:  <http://www.w3.org/1999/02/22-rdf-syntax-ns#>
+PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
+PREFIX prov: <http://www.w3.org/ns/prov#>
+# For comparison with mixed query 1: the same restriction on ASSERTED facts only (the common Q3 pattern:
+# a main-set game whose developer, P178, is based in Japan, P17 = Q17). Default graph only.
+SELECT DISTINCT ?game WHERE {
+  ?game ex:inSet ex:set-main ;
+        wdt:P178 ?developer .
+  ?developer wdt:P17 wd:Q17 .
+}
+ORDER BY ?game
