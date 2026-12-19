@@ -250,7 +250,7 @@ def evaluate_pairs(gt_file, candidates, predicted):
     prec = len(correct) / len(accepted) if accepted else 0.0
     rec = len(correct) / len(true) if true else 0.0
     f1 = 2 * prec * rec / (prec + rec) if prec + rec else 0.0
-    print(f"\nQ6: pairs evaluated {len(candidates)} | true pairs among them {len(true)} | "
+    print(f"\njoin: pairs evaluated {len(candidates)} | true pairs among them {len(true)} | "
           f"accepted by the model {len(accepted)} | correct {len(correct)}")
     print("  precision: %.2f   recall: %.2f   F1: %.2f" % (prec, rec, f1))
     print("\n  examples of FALSE POSITIVES (game ~ series):")

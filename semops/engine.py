@@ -6,6 +6,7 @@ semantic functions.
 Placeholders inside the .rq files (replaced here before the query runs):
   LIMIT __N__                 first N inputs (removed when N = 0)
   __VALUES_L__ __VALUES_R__   restrict the two sides of the join (Q6)
+  __VALUES_PAIRS__            the candidate pairs of the large join (Q7), kept by blocking
 """
 import csv
 import os
@@ -92,6 +93,16 @@ def run_pairs(store, query_file, functions, left, right):
     with open(query_file, encoding="utf-8") as f:
         q = f.read()
     q = q.replace("__VALUES_L__", _values_clause("l", left)).replace("__VALUES_R__", _values_clause("r", right))
+    return {(qid(r["l"]), qid(r["r"])): (r["llabel"].value, r["rlabel"].value)
+            for r in store.query(q, custom_functions=functions)}
+
+
+def run_pair_list(store, query_file, functions, pairs):
+    """Q7: like run_pairs, on an explicit list of (game, series) pairs, the candidates kept by blocking."""
+    with open(query_file, encoding="utf-8") as f:
+        q = f.read()
+    values = "VALUES (?l ?r) { " + " ".join("(wd:%s wd:%s)" % p for p in sorted(pairs)) + " }"
+    q = q.replace("__VALUES_PAIRS__", values)
     return {(qid(r["l"]), qid(r["r"])): (r["llabel"].value, r["rlabel"].value)
             for r in store.query(q, custom_functions=functions)}
 

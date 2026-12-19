@@ -140,3 +140,31 @@ python own_queries/run_own.py own_queries/submission/g06-Q6.json --set dev --llm
 The same commands with `--set eval` (and `--source-run g06-eval-own-q1-ref` for Q8) give the eval runs. Default run ids: `g06-<set>-own-q<n>-ref`. Without `--write-run`, `--llm fake` and `--n` / `--m` give free or small tests. The script refuses a run id that already has a run file or calls in the gateway log, so that a run file never mixes two executions.
 
 On 18–19 December, in four parallel terminals, the runs took 19 minutes (Q1, Q2), 11 minutes (Q4) and 1.6 hours (Q6) on dev, and 1.3 hours (Q1, Q2), 41 minutes (Q4) and 1.6 hours (Q6) on eval; Q3 and Q8 took seconds. They cost 2.84 USD in new requests (1.04 on dev, 1.80 on eval).
+
+## 6. The large join Q7
+
+Same prerequisites as section 4. The probe chooses the text and k on dev with no LLM call (embeddings only, price 0); then three runs per set. Run k = 10 first: the k = 2 and k = 1 pairs are a subset of its pairs, so those runs are cache hits.
+
+```bash
+python q7_blocking/probe.py
+python run.py Q7 --set dev --llm gateway --model gemini-3.5-flash-lite --plan topk10 --k 10 --workers 4 --run-id g06-dev-q7-topk10 --write-run --yes
+python run.py Q7 --set dev --llm gateway --model gemini-3.5-flash-lite --plan topk2 --k 2 --workers 4 --run-id g06-dev-q7-topk2 --write-run --yes
+python run.py Q7 --set dev --llm gateway --model gemini-3.5-flash-lite --plan topk1 --k 1 --workers 4 --run-id g06-dev-q7-topk1 --write-run --yes
+python run.py Q7 --set eval --llm gateway --model gemini-3.5-flash-lite --plan topk10 --k 10 --workers 4 --run-id g06-eval-q7-topk10 --write-run --yes
+python run.py Q7 --set eval --llm gateway --model gemini-3.5-flash-lite --plan topk2 --k 2 --workers 4 --run-id g06-eval-q7-topk2 --write-run --ship --yes
+python run.py Q7 --set eval --llm gateway --model gemini-3.5-flash-lite --plan topk1 --k 1 --workers 4 --run-id g06-eval-q7-topk1 --write-run --yes
+```
+
+On 19 December the k = 10 runs took 10 minutes (dev) and 22.5 minutes (eval) and cost 1.01 USD; the others took seconds and cost nothing new. Results and the choice of k: `q7_blocking/README.md`.
+
+## 7. Materialization and provenance
+
+No model call: the Q5 and Q6 eval runs are read from their run files, and the raw model answers from the gateway cache (read-only; `SEMOPS_GATEWAY_CACHE` if the gateway is not in `~/llm-gateway`).
+
+```bash
+python provenance/materialize.py --set eval
+python provenance/run_queries.py --set eval
+```
+
+`derived/eval.trig` is rebuilt byte for byte. Design and results: `provenance/README.md`.
+

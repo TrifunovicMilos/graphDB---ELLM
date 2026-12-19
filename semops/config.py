@@ -26,12 +26,12 @@ WD = "http://www.wikidata.org/entity/"  # prefix of Wikidata entities
 
 # kind of operator of each common query, and the file with its default query
 QUERY_KIND = {"Q1": "filter", "Q2": "filter", "Q3": "filter", "Q4": "classify",
-              "Q5": "extract", "Q6": "join", "Q8": "count"}
+              "Q5": "extract", "Q6": "join", "Q7": "join", "Q8": "count"}
 # Q3's default is the reference plan (one call per distinct game, 259 on dev). The other two plans of
 # the evaluation-order study are chosen with --query-file: query/q3_naive.rq (one call per row, 272)
 # and query/q3_semantica_prima.rq (semantic filter on all 1,000 main-set games first).
 QUERY_FILES = {"Q1": "query/q1.rq", "Q2": "query/q2.rq", "Q3": "query/q3_struttura_prima.rq",
-               "Q4": "query/q4.rq", "Q5": "query/q5.rq", "Q6": "query/q6.rq"}
+               "Q4": "query/q4.rq", "Q5": "query/q5.rq", "Q6": "query/q6.rq", "Q7": "query/q7.rq"}
 # The official Q3 runs are two, both with plan "ref" (as in the course's example run files): the structure-first
 # reference (the file above, run live) and the semantic-first order replayed from a full Q1 run
 # (run.py Q3 --source-run <Q1 run id>, no model calls). The checker compares their answers.
@@ -41,10 +41,11 @@ Q3_ORDER = {"q3_struttura_prima.rq": "structural-first", "q3_naive.rq": "naive, 
 # set of the data package that holds the inputs of each query (ex:inSet ex:set-<name>)
 INPUT_SET = {"Q1": "main", "Q2": "main", "Q3": "main", "Q4": "q4_input", "Q5": "main", "Q8": "main"}
 
-# the fixed criterion of each query (language expression). Q3 and Q8 use the one of Q1.
+# the fixed criterion of each query (language expression). Q3 and Q8 use the one of Q1, Q7 the one of Q6.
 LANGEX = {"Q1": "the game is a platformer", "Q2": "the game is a visual novel",
           "Q3": "the game is a platformer", "Q4": "the genre that describes the game best",
           "Q5": "the company that developed the game", "Q6": "the game is part of the series",
+          "Q7": "the game is part of the series",
           "Q8": "the game is a platformer"}
 
 # the 8 labels of Q4: code -> English name

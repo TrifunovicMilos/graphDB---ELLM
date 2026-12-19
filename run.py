@@ -4,12 +4,14 @@ Examples (from the project folder):
   python run.py Q1 --llm fake --n 60                       free, no gateway
   python run.py Q1 --llm gateway --n 20                    real model through the gateway
   python run.py Q6 --llm gateway --n 6 --m 10              small join test
+  python run.py Q7 --llm fake --n 5 --k 3 --workers 2       large join, blocking + 2 processes, free
+  python run.py Q7 --llm gateway --model gemini-3.5-flash-lite --k 10 --workers 4 --run-id <id> --write-run
   python run.py Q1 --llm gateway --plan ref --write-run    full reference run + official run file
   python run.py Q3 --llm gateway --write-run               Q3 reference: structure-first, one call per game
   python run.py Q3 --source-run <run_id of the Q1 run> --write-run   Q3 semantic-first: replay, no calls
   python run.py Q8 --source-run <run_id of the Q1 run> --write-run
 
-Query ids: Q1 Q2 Q3 Q4 Q5 Q6 Q8. The type of operator follows from the id.
+Query ids: Q1 Q2 Q3 Q4 Q5 Q6 Q7 Q8. The type of operator follows from the id.
 Before using the gateway: `start server` in the gateway folder (see README).
 """
 import argparse
@@ -18,7 +20,7 @@ import runpy
 import tempfile
 import time
 
-from semops import cascade, config, engine, fake, metrics, operators, pipelines, prompts, runfiles
+from semops import blocking, cascade, config, engine, fake, metrics, operators, pipelines, prompts, runfiles
 from semops.gateway import Gateway, GatewayError
 from semops.operators import ModelCallError
 
@@ -29,7 +31,7 @@ if os.environ.get("SEMOPS_VARIANTS"):
 INSTR_IDS = prompts.instruction_ids()
 
 p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-p.add_argument("query_id", choices=sorted(config.QUERY_KIND), help="Q1..Q6 or Q8")
+p.add_argument("query_id", choices=sorted(config.QUERY_KIND), help="Q1..Q8")
 p.add_argument("--query-file", help="override the default .rq file (e.g. query/q3_struttura_prima.rq)")
 p.add_argument("--set", dest="set_name", choices=["dev", "eval"], default="dev")
 p.add_argument("--data-root", default="data/games", help="folder holding dev/ and eval/")
@@ -42,11 +44,20 @@ p.add_argument("--instr", choices=sorted(INSTR_IDS),
 p.add_argument("--inputs", help="file with one game code (Q...) per line: run only on these (tests, no --write-run)")
 p.add_argument("--n", type=int, default=0, help="only the first N inputs (0 = all)")
 p.add_argument("--m", type=int, default=0, help="Q6 tests only: M series on the right (0 = all)")
-p.add_argument("--plan", default="ref", help="plan id for the run file (ref = reference plan; o1... = the O1 cascade)")
+p.add_argument("--plan", help="plan id for the run file (default ref, the reference plan, and topk for Q7; "
+                              "o1... = the O1 cascade)")
 p.add_argument("--proxy-model", default="local/qwen2.5:3b", help="O1: the cheap model that answers first (--model is the oracle)")
 p.add_argument("--theta-low", type=float, help="O1: proxy score <= this -> no (from o1_cascade/calibrate.py)")
 p.add_argument("--theta-high", type=float, help="O1: proxy score >= this -> yes; in between the oracle decides")
 p.add_argument("--target", type=float, help="O1: the target f1_ref these thresholds were calibrated for (recorded only)")
+p.add_argument("--k", type=int, default=10, help="Q7: series kept per game by blocking (default %(default)s)")
+p.add_argument("--block-text", choices=blocking.TEXT_MODES, default="tau",
+               help="Q7: text embedded for blocking (default %(default)s, see semops/blocking.py)")
+p.add_argument("--name-match", action="store_true",
+               help="Q7: also keep the series whose name appears in the game's name")
+p.add_argument("--embedding-model", default="local/bge-small-en-v1.5", help="Q7: embedding model for blocking")
+p.add_argument("--workers", type=int, default=1, help="Q7: processes that evaluate the candidate pairs in "
+               "parallel (the gateway allows 5 concurrent requests)")
 p.add_argument("--run-id", help="run id (default: <group>-<set>-<query>-<plan>-<timestamp>)")
 p.add_argument("--reference-run", help="run id of the ref run this run is compared with")
 p.add_argument("--source-run", help="Q3 (semantic-first order) and Q8: run id of a full Q1 run whose decisions "
@@ -58,6 +69,7 @@ p.add_argument("--gt", help="solution file (default: data/games/<set>/gt/<query>
 p.add_argument("--prices", default="prices.json", help="our price list (JSON), used for run files")
 p.add_argument("--yes", action="store_true", help="do not ask for confirmation on big runs")
 a = p.parse_args()
+a.plan = a.plan or ("topk" if a.query_id == "Q7" else "ref")
 
 a.repo_root = os.getcwd()
 a.data_dir = os.path.join(a.data_root, a.set_name)
@@ -111,6 +123,16 @@ if a.inputs:
         tmp.write(text.replace(marker, marker + values, 1))
         tmp.close()
         a.query_file = tmp.name
+if a.query_id == "Q7" and a.workers < 1:
+    raise SystemExit("--workers must be at least 1")
+if a.query_id == "Q7" and a.write_run:
+    # a Q7 run that stopped half-way leaves calls in the log under its run id: a new attempt gets a new id
+    # (its finished calls are cache hits), so that the run file holds the calls of one execution only
+    target = os.path.join(a.repo_root, "runs", config.DOMAIN, a.set_name, a.query_id, a.run_id + ".json")
+    if os.path.exists(target):
+        raise SystemExit("%s exists already: give a new --run-id" % target)
+    if a.llm == "gateway" and runfiles.load_checker().calls_from_log(config.GATEWAY_LOG, a.run_id):
+        raise SystemExit("the gateway log has calls of a run %s already: give a new --run-id" % a.run_id)
 if a.write_run and a.m:
     raise SystemExit("--write-run cannot be used with --m (a restricted right side is not a valid sample)")
 if a.llm == "gateway" and not a.replay and kind != "join" and (a.n == 0 or a.n > 100) and not a.yes:
@@ -145,6 +167,8 @@ try:
         out = pipelines.run_classify(a, store, backend, stats)
     elif kind == "extract":
         out = pipelines.run_extract(a, store, backend, stats)
+    elif kind == "join" and a.query_id == "Q7":
+        out = pipelines.run_q7(a, store, backend, stats, gateway)
     elif kind == "join":
         out = pipelines.run_join(a, store, backend, stats)
     else:
@@ -182,10 +206,14 @@ if a.write_run:
         if a.cascade:
             params.update(proxy_score=cascade.SCORE_METHOD, theta_low=a.theta_low, theta_high=a.theta_high,
                           target_f1_ref=a.target)
+        if a.query_id == "Q7":
+            params.update(blocking="top-k series per game", k=a.k, embedding_model=a.embedding_model,
+                          ranking="exact cosine", block_text=a.block_text, name_match=a.name_match,
+                          workers=a.workers)
     path = runfiles.write_run(
         a.repo_root, query_id=a.query_id, data_set=a.set_name, run_id=a.run_id, plan_id=a.plan,
         model=model_oracle, answer=out.answer, n_input=out.n_input, sample=out.sample,
         started=out.started, finished=out.finished, wallclock=out.finished - out.started,
         prices_path=a.prices, reference_run_id=a.reference_run, source_run_id=a.source_run, labels=out.labels,
-        model_proxy=model_proxy, plan_params=params, shipped=a.ship)
+        model_proxy=model_proxy, plan_params=params, shipped=a.ship, candidates=getattr(out, "candidates", None))
     print("run file written:", path)

@@ -14,7 +14,7 @@ SPARQL queries run on a video-game graph and, inside the query, a language model
 | `sem_filter` | yes/no on a row | Q1, Q2, Q3 |
 | `sem_classify` | one label out of 8 | Q4 |
 | `sem_map` | extracts free text, matched to an entity | Q5 |
-| `sem_join` | yes/no on a (game, series) pair | Q6 (Q7 optional) |
+| `sem_join` | yes/no on a (game, series) pair | Q6, Q7 (optional, with blocking) |
 
 Q8 counts, per decade, the games accepted by Q1, with no new model calls.
 Everything is measured: quality against the official solutions, cost in model calls and tokens (from the gateway log).
@@ -28,7 +28,7 @@ Everything is measured: quality against the official solutions, cost in model ca
 | Q4 classification | done (the 8 labels are an enum of the answer schema) |
 | Q5 extraction | done; resolver v2 (suffixes, multi-developer answers, tie-break): [`analysis/q5-matching.md`](analysis/q5-matching.md) |
 | Q6 join 50 x 100 | done, nested loop (5,000 pairs) |
-| Q7 large join (optional) | missing (blocking with embeddings) |
+| Q7 large join (optional) | done on dev and eval on 19 December: top-k blocking with bge-small embeddings of τ, then `sem_join` on the kept pairs in 4 processes; k = 2 chosen on dev (k = 10 and k = 1 run for comparison); eval k = 2 shipped, F1 0.933 against 0.927 at k = 10 with 80% fewer calls; 30 output pairs checked by hand: [`q7_blocking/`](q7_blocking/README.md) |
 | Q8 count per decade | done, replays a Q1 run |
 | Run files (`semops-run/1`) | written by `run.py --write-run`; `--ship` marks the run the leaderboard uses |
 | Evaluation-order study (M2) | done: Q1 in 5 shapes, Q3 in 4, with the stub and through the gateway (counts from the log): [`order_study/`](order_study/README.md), [`docs/report/order-study.md`](docs/report/order-study.md) |
@@ -91,10 +91,13 @@ What the model sees was chosen with two experiments on the development set (3B m
 │   ├── metrics.py       evaluation against gt/*.csv
 │   ├── runfiles.py      official run files
 │   ├── cascade.py       O1: proxy score from log-probabilities, thresholds, cascade backend
+│   ├── blocking.py      Q7: embeddings, exact cosine ranking, top-k candidate pairs
+│   ├── join_worker.py   Q7: one process of a parallel run (--workers)
 │   └── pipelines.py     one function per query type
-├── query/               q1 q2 q4 q5 q6 and the q3 plans (.rq)
+├── query/               q1 q2 q4 q5 q6 q7 and the q3 plans (.rq)
 ├── tau_experiments/     how τ and the instructions were chosen: scripts, results.csv, logs, README
 ├── o1_cascade/          O1 cascade: calibration script, curve and operating points, README
+├── q7_blocking/         Q7: blocking probe on dev, recall curves, hand check of 30 pairs, results
 ├── order_study/         evaluation-order study (M2): query shapes of Q1 and Q3, script, results
 ├── own_queries/         our six queries (M2): submission/ (the course specifications we hand in), definitions, key builder, self-test, leakage checks
 ├── analysis/            Q1 error analysis, Q5 matching (resolver v2)
@@ -141,6 +144,7 @@ python run.py <Q1|Q2|Q3|Q4|Q5|Q6|Q8> [--llm fake|gateway] [--model NAME] [--set 
 | `--yes` | skip the confirmation on big runs |
 | `--tau`, `--instr` | another τ / instructions than the frozen ones (only those registered by `tau_experiments/variants.py`; experiments only) |
 | `--inputs` | file with one game code per line: run only on these games (tests and experiments; not with `--write-run`) |
+| `--k`, `--block-text`, `--name-match`, `--workers` | Q7: series kept per game, text embedded for blocking, the name rule, parallel processes; see `q7_blocking/README.md` |
 | `--plan o1...` | the O1 cascade (filter queries): `--model` is the oracle, `--proxy-model` the cheap model, `--theta-low` / `--theta-high` the thresholds from `o1_cascade/calibrate.py`; see `o1_cascade/README.md` |
 
 Examples:

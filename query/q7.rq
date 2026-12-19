@@ -1,0 +1,13 @@
+PREFIX ex:   <http://example.org/semop/>
+PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
+PREFIX wd:   <http://www.wikidata.org/entity/>
+# Q7, the large join: sem_join on the candidate pairs kept by blocking (semops/blocking.py),
+# which run.py writes into the VALUES block below. One model call per candidate pair.
+SELECT ?l ?r ?llabel ?rlabel WHERE {
+  __VALUES_PAIRS__
+  ?l ex:inSet ex:set-q7_left ; rdfs:label ?llabel .
+  ?l ex:tau ?ltau .
+  ?r ex:inSet ex:set-q7_right ; rdfs:label ?rlabel .
+  ?r ex:tau ?rtau .
+  FILTER( ex:sem_join(?ltau, ?rtau, "the game is part of the series") )
+}
