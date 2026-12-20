@@ -37,6 +37,19 @@ Everything is measured: quality against the official solutions, cost in model ca
 | Materialization and provenance (M3) | done on eval: the Q5 developers and the Q6 series memberships written back as one named graph per run, with a `prov:Activity` run node and a reification node per edge (operator, criterion, model, plan, score, evidence); the two mixed queries and separability: [`provenance/`](provenance/README.md) |
 | O1 cascade | calibrated on Q1 dev; three operating points run on dev and, with the same thresholds, once on eval; 0.96 shipped: [`o1_cascade/`](o1_cascade/README.md) |
 
+## M3 (21 December): where to look
+
+M3 is the **optimization and the evaluation set**: the optimization calibrated on dev, its frontier, the final runs on eval, the large join and provenance. Everything is in this repository, tag `m3`. Course checker on the whole repository: **40 run files, 0 errors, 0 warnings**; [`results.csv`](results.csv) is its output.
+
+| M3 item | Where | Main numbers (eval) |
+|---|---|---|
+| O1 cascade, calibrated on dev; three operating points; the same thresholds run once on eval | [`o1_cascade/README.md`](o1_cascade/README.md), frontier in `frontier_eval_q1.csv` and `frontier_dev_eval_q1.png` | shipped 0.96: 19.9% of the games to the oracle, f1_ref 0.968, F1 0.824 against 0.832 for the reference, −79% oracle cost |
+| Final runs of the common queries on eval, each plan once | [`runs/games/eval/`](runs/games/eval/), [`results.csv`](results.csv); commands in [`docs/reproduce.md`](docs/reproduce.md) §4 | F1 Q1 0.832, Q2 0.844, Q3 0.864 (both orders equal), Q6 0.959; Q4 macro-F1 0.834; Q5 accuracy 0.720; Q8 mean relative error 0.065 |
+| Large join Q7 (optional): top-k blocking, then `sem_join` | [`q7_blocking/README.md`](q7_blocking/README.md), 30 pairs checked by hand in `handcheck_eval_topk2.csv` | shipped k = 2: blocking recall 0.976, F1 0.933 with 800 of the 200,000 pairs sent to the model |
+| Materialization with provenance and the two mixed queries | [`provenance/README.md`](provenance/README.md), results in `provenance/results/eval/` | one named graph per run; 84% of the confident derived developers are also asserted by Wikidata |
+| Our six queries, run on dev and eval | [`own_queries/README.md`](own_queries/README.md) ("Results of the runs") | F1 Q1 0.933, Q3 0.932; Q4 macro-F1 0.856; Q2 0.267 and Q6 0.231, explained there |
+| Cost | [`results.csv`](results.csv), column `cost_paid` | 7.06 USD paid for the whole project |
+
 ## M2 (10 December): status
 
 M2 is the **reference system**: reference plans, the evaluation-order study, the common queries on the development set, and our six queries. The evidence is this repository; the summary is [`docs/m2-note.md`](docs/m2-note.md).
@@ -49,10 +62,10 @@ M2 is the **reference system**: reference plans, the evaluation-order study, the
 | Our six queries (the course specifications) | [`own_queries/submission/`](own_queries/submission/) (`g06-Q1` ... `g06-Q8`); positive rates and leakage: [`own_queries/summary.md`](own_queries/summary.md) |
 | Reference plans (one call per distinct binding) | [`query/`](query/) (`q1.rq`, `q3_struttura_prima.rq`, ...), run through [`run.py`](run.py) |
 | Evaluation-order study (Q1 in 5 shapes, Q3 in 4) | [`order_study/`](order_study/README.md) and [`docs/report/order-study.md`](docs/report/order-study.md) |
-| Results on the development set | [`results.csv`](results.csv) (course checker, 11 runs, 0 errors) and the run files in [`runs/games/dev/`](runs/games/dev/) |
+| Results on the development set | [`results.csv`](results.csv) and the run files in [`runs/games/dev/`](runs/games/dev/) |
 | How to reproduce | [`docs/reproduce.md`](docs/reproduce.md) |
 
-**Done.** Checker on the whole repository: 11 run files, 0 errors. The 7 warnings only say that eval runs are missing, which is M3 work.
+**Done at M2** (tag `m2`). The checker then gave 11 run files, 0 errors; its 7 warnings only said that the eval runs were missing, which M3 added.
 - **Reference plans:** one call per distinct binding, verified in the gateway log.
 - **Dev reference runs of every common query:** Q1–Q6 and Q8, Q3 in both orders, with `results.csv`.
 - **Evaluation-order study:** run with the stub and through the gateway.
