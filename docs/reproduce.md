@@ -88,6 +88,16 @@ python run.py Q8 --set dev --source-run "$REF_RUN" \
 
 Replays copy the models and the prompt version of the Q1 run they reuse, and refuse a sampled Q1 run. For Q6, use `--n` and `--m` for debugging only, and account for 5,000 pairs in the full nested-loop plan.
 
+## Checker of 22 December
+
+The commands below were written for the earlier checker. The new one needs the price list as an absolute path and writes JSON, so replace `--results results.csv` with:
+
+```bash
+python "$SEMOPS_CHECKER_PATH" . --prices "$PWD/prices.json" --data "games=$GAMES_DATA" --results "$PWD/results.json"
+```
+
+`prices.json` is the official list plus `local/qwen2.5:3b` and `local/bge-small-en-v1.5` (copies of `qwen2.5-3b-instruct` and `baai/bge-small-en-v1.5`, same prices). `o1_cascade/frontier_eval.py` still reads `results.csv`.
+
 ## 4. Evaluation set (M3)
 
 The runs of 17–18 December, in the order they must run: the Q3 structure-first run is a cache hit of the Q1 run, the semantic-first order and Q8 replay it, and the O1 oracle requests are cache hits of it too. Each plan runs once on eval.
