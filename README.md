@@ -37,18 +37,18 @@ Everything is measured: quality against the official solutions, cost in model ca
 | Materialization and provenance (M3) | done on eval: the Q5 developers and the Q6 series memberships written back as one named graph per run, with a `prov:Activity` run node and a reification node per edge (operator, criterion, model, plan, score, evidence); the two mixed queries and separability: [`provenance/`](provenance/README.md) |
 | O1 cascade | calibrated on Q1 dev; three operating points run on dev and, with the same thresholds, once on eval; 0.96 shipped: [`o1_cascade/`](o1_cascade/README.md) |
 
-## M3 (21 December): where to look
+## M3: where to look
 
-M3 is the **optimization and the evaluation set**: the optimization calibrated on dev, its frontier, the final runs on eval, the large join and provenance. Everything is in this repository, tag `m3`. Course checker on the whole repository: **40 run files, 0 errors, 0 warnings**; [`results.csv`](results.csv) is its output.
+M3 is the **optimization and the evaluation set**: the optimization calibrated on dev, its frontier, the final runs on eval, the large join and provenance. Everything is in this repository, tag `m3`. Course checker (version of 22 December, official price list) on the whole repository: **40 run files, 40 usable, 0 errors**; [`results.json`](results.json) is its output. The warnings concern the older single-file run format (`plan_id`, embedded price list), unknown parse retries, and the two Q3 runs marked as reference. [`results.csv`](results.csv) is the output of the earlier checker version; it gives the same quality numbers, and the cascade frontier is read from it.
 
 | M3 item | Where | Main numbers (eval) |
 |---|---|---|
-| O1 cascade, calibrated on dev; three operating points; the same thresholds run once on eval | [`o1_cascade/README.md`](o1_cascade/README.md), frontier in `frontier_eval_q1.csv` and `frontier_dev_eval_q1.png` | shipped 0.96: 19.9% of the games to the oracle, f1_ref 0.968, F1 0.824 against 0.832 for the reference, −79% oracle cost |
+| O1 cascade, calibrated on dev; three operating points; the same thresholds run once on eval | [`o1_cascade/README.md`](o1_cascade/README.md), frontier in `frontier_eval_q1.csv` and `frontier_dev_eval_q1.png` | shipped 0.96: 19.9% of the games to the oracle, f1_ref 0.968, F1 0.824 against 0.832 for the reference, −79% oracle cost (−74% total cost at the official prices) |
 | Final runs of the common queries on eval, each plan once | [`runs/games/eval/`](runs/games/eval/), [`results.csv`](results.csv); commands in [`docs/reproduce.md`](docs/reproduce.md) §4 | F1 Q1 0.832, Q2 0.844, Q3 0.864 (both orders equal), Q6 0.959; Q4 macro-F1 0.834; Q5 accuracy 0.720; Q8 mean relative error 0.065 |
 | Large join Q7 (optional): top-k blocking, then `sem_join` | [`q7_blocking/README.md`](q7_blocking/README.md), 30 pairs checked by hand in `handcheck_eval_topk2.csv` | shipped k = 2: blocking recall 0.976, F1 0.933 with 800 of the 200,000 pairs sent to the model |
 | Materialization with provenance and the two mixed queries | [`provenance/README.md`](provenance/README.md), results in `provenance/results/eval/` | one named graph per run; 84% of the confident derived developers are also asserted by Wikidata |
 | Our six queries, run on dev and eval | [`own_queries/README.md`](own_queries/README.md) ("Results of the runs") | F1 Q1 0.933, Q3 0.932; Q4 macro-F1 0.856; Q2 0.267 and Q6 0.231, explained there |
-| Cost | [`results.csv`](results.csv), column `cost_paid` | 7.06 USD paid for the whole project |
+| Cost | [`results.json`](results.json), field `cost` | 8.22 USD for the 40 runs at the official prices (the local models are not free there); 7.06 USD actually paid, column `cost_paid` of [`results.csv`](results.csv) |
 
 ## M2 (10 December): status
 
@@ -92,7 +92,7 @@ What the model sees was chosen with two experiments on the development set (3B m
 .
 ├── README.md
 ├── requirements.txt     pinned versions (pyoxigraph 0.5.13)
-├── prices.json          our price list (every model used must be listed, even at price 0)
+├── prices.json          price list: the official one plus our two local model names (the checker's --prices)
 ├── run.py               the program to launch
 ├── semops/
 │   ├── config.py        group id, gateway address, criteria, label set
